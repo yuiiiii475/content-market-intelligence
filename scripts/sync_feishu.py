@@ -42,10 +42,24 @@ def token(client):
 def request(client, method, path, tok, params=None, body=None):
     r = client.request(method, BASE + path, headers={"Authorization": f"Bearer {tok}"},
                        params=params, json=body)
-    r.raise_for_status()
-    j = r.json()
-    if j.get("code") != 0:
-        raise RuntimeError(f"Feishu API {j.get('code')}: {j.get('msg')}")
+    # Preserve Feishu's structured error details instead of hiding them behind
+    # httpx.HTTPStatusError. Never print Authorization headers or app credentials.
+    try:
+        j = r.json()
+    except ValueError:
+        j = {"raw_response": r.text[:1500]}
+    if r.is_error:
+        if isinstance(j, dict):
+            safe = {k: j.get(k) for k in ("code", "msg", "log_id", "troubleshooter", "error") if k in j}
+        else:
+            safe = {"raw_response": str(j)[:1500]}
+        raise RuntimeError(
+            f"Feishu HTTP {r.status_code}; endpoint={path}; "
+            f"params={params}; response={safe}"
+        )
+    if not isinstance(j, dict) or j.get("code") != 0:
+        safe = {k: j.get(k) for k in ("code", "msg", "log_id", "troubleshooter") if k in j} if isinstance(j, dict) else str(j)[:1500]
+        raise RuntimeError(f"Feishu API error; endpoint={path}; response={safe}")
     return j.get("data", {})
 
 def paged(client, method, path, tok, body=None):
