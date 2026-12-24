@@ -76,8 +76,8 @@ async function handle(request, env) {
   if (path === "/api/login" && request.method === "POST") {
     const body = await request.json().catch(() => ({}));
     const visitor = String(body.name || "").trim().slice(0, 100);
-    const codes = parseCodes(body.codes);
-    if (!visitor || !codes.length || codes.length > 3) return json({ error: "请填写姓名/编号，并输入有效口令组合。" }, 400);
+    const suppliedCodes = [...new Set(String(body.codes || "").split(/[+，,;；\\n]+/).map(x => x.trim()).filter(Boolean))];
+    if (!visitor || !suppliedCodes.length || suppliedCodes.length > 3 || suppliedCodes.some(x => x.length < 12 || x.length > 256)) return json({ error: "请填写姓名/编号，并输入1至3个有效授权口令（多个口令用 + 分隔）。" }, 400);
     const fp = await requestFingerprint(request, env);
     const attempts = await env.DB.prepare(
       "SELECT COUNT(*) AS n FROM access_logs WHERE ip_fingerprint = ? AND event_type = 'login' AND success = 0 AND created_at > ?"
@@ -86,16 +86,15 @@ async function handle(request, env) {
 
     const permissions = new Set();
     let valid = true;
-    for (const code of codes) {
+    for (const code of suppliedCodes) {
+      const codeHash = await digestSecret(code, env);
       const row = await env.DB.prepare(
-        "SELECT code_hash, permission, enabled, expires_at FROM access_codes WHERE code_key = ?"
-      ).bind(code).first();
+        "SELECT code_hash, permission, enabled, expires_at FROM access_codes WHERE code_hash = ?"
+      ).bind(codeHash).first();
       if (!row || !row.enabled || (row.expires_at && row.expires_at <= Math.floor(Date.now() / 1000))) { valid = false; break; }
-      const supplied = await digestSecret(String(body.code_values?.[code] || body.code || ""), env);
-      if (supplied !== row.code_hash) { valid = false; break; }
       if (PERMISSIONS.has(row.permission)) permissions.add(row.permission);
     }
-    if (!valid || permissions.size !== codes.length) {
+    if (!valid || permissions.size !== suppliedCodes.length) {
       await audit(request, env, { visitor_name: visitor, event_type: "login", success: false });
       return json({ error: "口令无效、已停用或已过期。" }, 401);
     }
