@@ -1,0 +1,11 @@
+name = "content-market-intelligence-access"
+main = "worker.js"
+compatibility_date = "2026-12-24"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "content-market-intelligence-access"
+database_id = "70019313-2791-42c8-8a8e-daecb32877a1"
+
+[vars]
+ALLOWED_ORIGIN = "https://yuiiiii475.github.io"
