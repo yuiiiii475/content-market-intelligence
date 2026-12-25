@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>海外剧本库 · 管理员预览</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#f5f6f8;--panel:#fff;--ink:#26313e;--muted:#687583;--line:#e1e5ea;--accent:#526e91;--soft:#edf1f6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:22px max(20px,calc((100vw - 1280px)/2))}
+h1{font-size:23px;margin:0}header p{margin:5px 0 0;color:var(--muted)}
+main{max-width:1280px;margin:24px auto;padding:0 20px 50px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.grow{flex:1;min-width:220px}
+input,select,button{font:inherit;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fff;color:var(--ink)}
+button{cursor:pointer;font-weight:650}button.primary{background:#526e91;color:white;border-color:#526e91}button:disabled{opacity:.5;cursor:not-allowed}
+.muted{color:var(--muted)}.status{margin-top:10px;color:var(--muted);min-height:22px}.stats{display:flex;gap:24px;flex-wrap:wrap}.stat b{font-size:22px;display:block}.stat span{color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.item{border:1px solid var(--line);border-radius:10px;padding:14px;background:white;min-width:0}.item h3{margin:0 0 8px;font-size:15px;overflow-wrap:anywhere}.tags{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}.tag{background:var(--soft);color:#526b89;border-radius:5px;padding:3px 7px;font-size:11px}.meta{font-size:12px;color:var(--muted)}
+.hidden{display:none!important}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.grid{grid-template-columns:1fr}main{padding:0 12px 30px}}
+</style>
+</head>
+<body>
+<header><h1>海外剧本库</h1><p>管理员预览版 · Supabase 数据连接 · 原件仍保存在私有存储桶</p></header>
+<main>
+<section id="login" class="panel">
+<h2 style="margin:0 0 8px">管理员登录</h2>
+<p class="muted">使用已登记为剧本库管理员的 Supabase 账号接收一次性登录链接。此页面不接受 A/B/C 口令，也不会在浏览器中保存管理员密码。</p>
+<div class="row"><input id="email" class="grow" type="email" autocomplete="email" placeholder="管理员邮箱"><button id="send" class="primary">发送登录链接</button></div>
+<div id="loginStatus" class="status"></div>
+</section>
+<section id="app" class="hidden">
+<div class="panel">
+<div class="topline"><div><strong>剧本资料</strong><div class="muted" style="font-size:12px">仅管理员可见；未公开状态不会自动开放给普通访客。</div></div><button id="logout">退出登录</button></div>
+<div class="stats" style="margin:16px 0"><div class="stat"><b id="count">—</b><span>当前读取记录</span></div><div class="stat"><b id="fileCount">—</b><span>已关联原件</span></div></div>
+<div class="row"><input id="q" class="grow" placeholder="搜索剧本名称 / 英文名称"><select id="platform"><option value="">全部来源平台</option></select><select id="type"><option value="">全部剧本类型</option></select></div>
+<div id="dataStatus" class="status"></div>
+</div>
+<div id="cards" class="grid"></div>
+</section>
+</main>
+<script>
+(() => {
+const SUPABASE_URL = "https://ezntwygpietuwpsvjqxi.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_lXk-3DpqQ2EUQl4QoYjLAg_ux_LAII8";
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const $ = id => document.getElementById(id);
+let scripts = [], filesByScript = new Map();
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const arr = v => Array.isArray(v) ? v : [];
+function status(id,msg){$(id).textContent=msg;}
+async function checkSession(){
+ const {data:{session}}=await client.auth.getSession();
+ if(session){$("login").classList.add("hidden");$("app").classList.remove("hidden");await loadData();}
+}
+$("send").addEventListener("click",async()=>{
+ const email=$("email").value.trim(); if(!email){status("loginStatus","请填写管理员邮箱。");return;}
+ $("send").disabled=true;status("loginStatus","正在发送登录链接…");
+ const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:location.href}});
+ status("loginStatus",error?("发送失败："+error.message):"登录链接已发送，请打开邮箱完成登录，再返回此页面。");
+ $("send").disabled=false;
+});
+$("logout").addEventListener("click",async()=>{await client.auth.signOut();location.reload();});
+client.auth.onAuthStateChange((_event,session)=>{if(session){$("login").classList.add("hidden");$("app").classList.remove("hidden");loadData();}});
+async function loadData(){
+ status("dataStatus","正在读取剧本资料…");
+ const {data,error}=await client.from("scripts").select("id,title,english_title,source_platform,script_type,language,country_region,primary_genres,selling_point_tags,is_public,status").order("title").range(0,999);
+ if(error){status("dataStatus","读取失败："+error.message+"。请确认管理员账号已完成登录，且 scripts 表管理员 RLS 策略有效。");return;}
+ scripts=data||[];
+ const {data:fileRows,error:fileError}=await client.from("script_files").select("script_id,storage_path,original_filename,version_number,is_current").eq("is_current",true);
+ if(fileError){status("dataStatus","剧本资料已读取；原件索引读取失败："+fileError.message);filesByScript=new Map();}
+ else {filesByScript=new Map((fileRows||[]).map(x=>[x.script_id,x]));}
+ $("count").textContent=scripts.length;$("fileCount").textContent=filesByScript.size;
+ fillSelect("platform",[...new Set(scripts.map(x=>x.source_platform).filter(Boolean))].sort());
+ fillSelect("type",[...new Set(scripts.map(x=>x.script_type).filter(Boolean))].sort());
+ status("dataStatus","读取完成。当前 "+scripts.length+" 部剧本，关联原件 "+filesByScript.size+" 份。");
+ render();
+}
+function fillSelect(id,values){const s=$(id),first=s.options[0];s.innerHTML="";s.appendChild(first);values.forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;s.appendChild(o);});}
+function render(){
+ const q=$("q").value.trim().toLowerCase(),p=$("platform").value,t=$("type").value;
+ const rows=scripts.filter(x=>(!p||x.source_platform===p)&&(!t||x.script_type===t)&&(!q||[x.title,x.english_title].some(v=>String(v||"").toLowerCase().includes(q))));
+ $("cards").innerHTML=rows.map(x=>{
+ const tags=[...arr(x.primary_genres),...arr(x.selling_point_tags)];
+ const f=filesByScript.get(x.id);
+ return '<article class="item"><h3>'+esc(x.title)+'</h3><div class="meta">'+esc(x.english_title||"暂无英文名")+' · '+esc(x.source_platform)+' · '+esc(x.script_type)+'</div><div class="tags">'+tags.slice(0,12).map(v=>'<span class="tag">'+esc(v)+'</span>').join("")+'</div><div class="meta">'+esc(x.language||"语言未填写")+' · '+(x.is_public?"已公开":"未公开")+'</div><div style="margin-top:12px">'+(f?'<button data-id="'+esc(x.id)+'" class="read">阅读 Word 原件</button>':'<span class="muted">尚无原件关联</span>')+'</div></article>';
+ }).join("")||'<div class="panel muted">没有符合条件的剧本。</div>';
+ document.querySelectorAll("button.read").forEach(b=>b.addEventListener("click",()=>openFile(b.dataset.id,b)));
+}
+async function openFile(id,button){
+ const f=filesByScript.get(id);if(!f)return;
+ button.disabled=true;button.textContent="正在生成安全阅读链接…";
+ const {data,error}=await client.storage.from("script-originals").createSignedUrl(f.storage_path,300);
+ button.disabled=false;button.textContent="阅读 Word 原件";
+ if(error){alert("原件读取失败："+error.message);return;}
+ window.open(data.signedUrl,"_blank","noopener,noreferrer");
+}
+["q","platform","type"].forEach(id=>$(id).addEventListener(id==="q"?"input":"change",render));
+checkSession();
+})();
+</script>
+</body></html>
