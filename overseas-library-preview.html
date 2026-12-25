@@ -55,7 +55,7 @@ async function checkSession(){
 $("send").addEventListener("click",async()=>{
  const email=$("email").value.trim(); if(!email){status("loginStatus","请填写管理员邮箱。");return;}
  $("send").disabled=true;status("loginStatus","正在发送登录链接…");
- const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:location.href}});
+ const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:"https://yuiiiii475.github.io/content-market-intelligence/overseas-library-preview.html"}});
  status("loginStatus",error?("发送失败："+error.message):"登录链接已发送，请打开邮箱完成登录，再返回此页面。");
  $("send").disabled=false;
 });
