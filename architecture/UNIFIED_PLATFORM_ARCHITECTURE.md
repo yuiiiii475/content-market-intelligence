@@ -1,20 +1,21 @@
 # Unified Content Market Intelligence Platform
 
-## Confirmed product decision (2026-12-28)
+## Confirmed product decisions (2026-12-28)
 
-- Three business modules remain independently operated: A — Domestic rankings and market intelligence; B — Novel booklists and IP resources; C — Overseas script library.
-- A fourth, independent Cross-Module Intelligence Center is added.
-- The Cross-Module Intelligence Center is also callable from within each business module.
-- Cross-module analysis is derived automatically from the caller's active A/B/C grants. It must never read a module for which the user has no active grant.
-- There is one identity/session and one permission centre. A user may hold any combination of A, B and C.
+- Three business modules remain independently operated: Domestic Rankings (A), Novel Booklists (B), and Overseas Script Library (C).
+- Domestic Rankings (A) is fully public. It does not require login, an A invitation code, or an A grant. Existing public access and the domestic data publication workflow remain available.
+- Novel Booklists (B) and Overseas Script Library (C) require authenticated access and explicit, active authorization.
+- A fourth, independent Cross-Module Intelligence Center is added. It is also callable from within each business module.
+- There is one identity/session and one central administration console. The console manages B/C grants and module-specific administrators. Domestic A remains public and is not part of the access-control gate.
 - Module-specific data stores and update processes remain independent. The integration layer maps common fields and exposes read-only analysis datasets; it does not merge or overwrite source records.
+- Data removal uses soft delete/archive by default, with recoverability. Permanent deletion is a separate, restricted administrative operation with safeguards and audit trail.
 
 ## Target navigation
 
-1. Domestic Rankings
-2. Novel Booklists
-3. Overseas Script Library
-4. Cross-Module Intelligence
+1. Domestic Rankings (public)
+2. Novel Booklists (B authorization)
+3. Overseas Script Library (C authorization)
+4. Cross-Module Intelligence (available data is determined by active B/C grants, while public A data is always available)
 
 The first three modules retain their own search, filters, detail pages, operational workflows and data owners. Cross-Module Intelligence is a separate destination and an embedded action/entry point within each module.
 
@@ -22,35 +23,47 @@ The first three modules retain their own search, filters, detail pages, operatio
 
 The integration layer should expose normalized, read-only records with: module_code (A/B/C), source_record_id (original source identifier), title, language, country_region, primary_genres[], selling_point_tags[], source_platform, script_type (where applicable), observed_at / updated_at, and source_url (only when valid). Original source values remain intact. Normalized values are additional mapped fields, not replacements. Do not infer missing countries, languages, popularity or rights data.
 
-## Cross-analysis permission rule
+## Cross-analysis access matrix
 
-- A user with only A sees A-only analysis.
-- A+B can compare domestic ranking records with novel/IP records.
-- A+C can compare domestic ranking records with overseas scripts.
-- B+C can compare novel/IP records with overseas scripts.
-- A+B+C can use all pairwise and three-way comparisons.
-- A single module grant never unlocks another module's source records.
-- Available comparison dimensions are recalculated from active, unexpired grants on every server-side request.
-- The frontend is not the security boundary. All source reads and signed file access must be protected by backend authorization/RLS.
+- Public visitor (no B/C grant): A-only analysis using public domestic data.
+- B only: A+B analysis, because A is public and B is authorized.
+- C only: A+C analysis, because A is public and C is authorized.
+- B+C: A+B+C analysis, including B-vs-C comparisons.
+- There is no A invitation code or A grant. Never treat A as a protected module.
+- A user's B/C entitlements are recalculated from active, unexpired grants on every server-side request. Revocation and expiry take effect without relying on frontend state.
+- B/C source data and private Word objects must never be exposed merely because A is public.
+- The frontend is not the security boundary. All B/C source reads, management operations and signed file access must be protected by backend authorization/RLS.
 
-## Important implementation constraint discovered
+## Important implementation constraints
 
-The current domestic dashboard is a large static HTML page and includes data snapshots in the repository; the domestic rankings JSON is also a public static asset. The novel/IP section is embedded in the domestic dashboard. A visual login gate around these public files would not secure their underlying data. Before claiming A/B/C data isolation, restricted domestic and novel data must be moved behind an authenticated backend/API (or explicitly classified as public). The existing domestic dashboard must remain intact during this migration.
+- The existing domestic dashboard and domestic rankings JSON are intentionally public, consistent with the owner's decision. Do not add an A login gate or migrate public A data solely to restrict it.
+- The novel/IP section is currently embedded in the domestic dashboard. It must be separated into its own B module and protected before the platform claims B-level isolation. Take a complete backup and verify data parity before removing the embedded copy.
+- The current domestic dashboard is a large static HTML file. Preserve it during migration; use a separate integration branch and regression tests.
+- The overseas library contains 399 script records and 399 linked private Word originals. Do not alter these records or objects during platform integration.
 
 ## Rollout sequence
 
-1. Keep the current domestic dashboard and overseas library working. Create a feature branch and a pre-integration backup.
-2. Add shared identity/grant/audit schema and server-side permission functions. Do not activate module codes until the owner configures code hashes and expiry policy.
-3. Migrate novel/IP data into its own protected source and expose a separate B module.
-4. Decide whether domestic ranking data is restricted. If yes, migrate it out of public GitHub static assets before enabling A restrictions.
-5. Build the unified shell and independent module routes.
-6. Build Cross-Module Intelligence using only authorized normalized read views.
-7. Test A, B, C, AB, AC, BC and ABC accounts, expiry, revocation, direct API access, signed Word links, and audit events.
-8. Merge to production only after all tests pass.
+1. Preserve the current public domestic dashboard and overseas library. Keep the pre-integration backup branch.
+2. Design the central admin console and B/C grant model (identity, invite-code redemption, expiry, revocation, module-admin roles, audit log). Do not add A as a grant.
+3. Migrate novel/IP data and workflows into the separate protected B module, checking record counts, fields, ratings, rights metadata and existing analysis behaviour.
+4. Keep A public and connect its public data through a read-only normalized adapter.
+5. Connect C through a protected read-only adapter; preserve private Storage and per-script access checks for Word originals.
+6. Build the unified shell with four navigation destinations and independent module routes.
+7. Build Cross-Module Intelligence using only A public data plus B/C data for which the current user has active grants. Public visitors get A-only analysis; B users get A+B; C users get A+C; B+C users get all three.
+8. Test public A access; B-only, C-only and B+C users; expiry, revocation, direct API access, signed Word links, soft-delete recovery and audit events.
+9. Merge to production only after data parity, permission and regression tests pass.
+
+## Central admin console
+
+- One central console, visible only to the platform owner/super-admin.
+- Manage users, identity, B/C invitation codes, B/C grants, expiry, revocation, module administrators and audit logs.
+- Module administrators may manage only their own module, subject to explicit role assignment.
+- Domestic A is public and does not require permission administration.
 
 ## Non-goals / safeguards
 
-- Do not put A/B/C codes, Supabase secret/service-role keys, or admin credentials in frontend code.
+- Do not put B/C invitation codes, Supabase secret/service-role keys, or admin credentials in frontend code.
 - Do not expose Word objects or long-lived signed URLs.
+- Do not make B/C content public by placing it in GitHub Pages static assets.
 - Do not change the existing 399 script records or original files as part of platform integration.
-- Do not make the existing public GitHub Pages site look access-controlled while leaving restricted source data publicly downloadable.
+- Default to soft delete/archive; log changes and provide restore. Permanent deletion requires explicit confirmation and audit.
