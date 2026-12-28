@@ -36,24 +36,47 @@ $("logout").onclick=async()=>{await db.auth.signOut();location.reload()};$("clos
 async function showApp(session){if(!session){$("login").classList.remove("hidden");$("app").classList.add("hidden");return;}const {data:admin,error}=await db.rpc("is_script_admin");if(error||admin!==true){await db.auth.signOut();$("login").classList.remove("hidden");msg("loginStatus","当前账号未通过管理员身份校验，无法进入资料库。");return;}$("login").classList.add("hidden");$("app").classList.remove("hidden");await load();}
 async function load(){msg("dataStatus","正在读取剧本资料…");const {data,error}=await db.from("scripts").select("id,title,english_title,source_platform,script_type,language,country_region,primary_genres,selling_point_tags,is_public,status").order("title").range(0,999);if(error){msg("dataStatus","读取失败："+error.message);return;}scripts=data||[];const {data:fr,error:fe}=await db.from("script_files").select("script_id,storage_path,original_filename,version_number,is_current").eq("is_current",true);if(fe){msg("dataStatus","资料读取成功，原件索引读取失败："+fe.message);return;}files=new Map((fr||[]).map(x=>[x.script_id,x]));$("count").textContent=scripts.length;$("fileCount").textContent=files.size;renderDirectory();msg("dataStatus","读取完成："+scripts.length+" 部剧本，当前关联原件 "+files.size+" 份。");render();}
 function fill(id,values){const s=$(id),first=s.options[0];s.innerHTML="";s.append(first);values.forEach(v=>{const o=document.createElement("option");o.value=o.textContent=v;s.append(o);});}
+const genreChips=[
+ {label:"家庭情感",keys:["家庭伦理","亲情","家庭矛盾","亲情羁绊","家庭关系"]},
+ {label:"都市爱情",keys:["都市爱情","婚恋","爱情"]},
+ {label:"校园成长",keys:["校园","青春","成长"]},
+ {label:"奇幻超自然",keys:["奇幻","超自然","科幻","末世","生存"]},
+ {label:"职场商战",keys:["职场","商战","创业","事业"]},
+ {label:"古装权谋",keys:["古装","历史","权谋"]},
+ {label:"悬疑犯罪",keys:["悬疑","犯罪","惊悚","调查"]},
+ {label:"动作冒险",keys:["动作","冒险","军事","体育","竞技"]}
+];
+const sellingChips=[
+ {label:"身份反转",keys:["身份反差","身份反转","隐藏身份","真假千金","真假身份"]},
+ {label:"复仇逆袭",keys:["复仇","逆袭","打脸","虐渣"]},
+ {label:"亲情羁绊",keys:["亲情","家庭矛盾","家庭关系","家族关系","亲情羁绊"]},
+ {label:"爱情婚恋",keys:["爱情","婚恋","先婚后爱","契约","狼人","命定伴侣","情感关系"]},
+ {label:"成长守护",keys:["成长","守护","救赎","忠诚","蜕变"]},
+ {label:"豪门权力",keys:["豪门","继承","财产争夺","权力博弈","利益博弈"]},
+ {label:"悬疑反转",keys:["谜团","调查","悬案","反转真相","真相反转"]},
+ {label:"超能力系统",keys:["超能力","系统","超自然","奇幻","重生","穿越"]}
+];
 const dims=[
  {key:"platform",label:"来源平台",get:x=>x.source_platform},
  {key:"type",label:"剧本类型",get:x=>x.script_type},
  {key:"language",label:"语言版本",get:x=>x.language},
  {key:"country",label:"国家/地区",get:x=>x.country_region},
- {key:"genre",label:"一级题材",get:x=>list(x.primary_genres)},
- {key:"selling",label:"二级剧情卖点",get:x=>list(x.selling_point_tags)}
+ {key:"genre",label:"核心题材",chips:genreChips,get:x=>list(x.primary_genres)},
+ {key:"selling",label:"核心剧情卖点",chips:sellingChips,get:x=>list(x.selling_point_tags)}
 ];
+function chipMatches(x,d,chip){const vals=d.get(x);return [].concat(vals||[]).some(v=>chip.keys.some(k=>String(v).includes(k)));}
+function dimMatches(x,d,selected){return [...selected].some(v=>{const chip=d.chips?.find(c=>c.label===v);return chip?chipMatches(x,d,chip):[].concat(d.get(x)||[]).includes(v);});}
 function baseRows(exceptKey=""){const q=$("q").value.trim().toLowerCase(),st=$("statusFilter").value;return scripts.filter(x=>{
  if(st&&x.status!==st)return false;
- if(q&&! [x.title,x.english_title,...list(x.primary_genres),...list(x.selling_point_tags)].some(v=>String(v||"").toLowerCase().includes(q)))return false;
- return dims.every(d=>d.key===exceptKey||filters[d.key].size===0||[...filters[d.key]].some(v=>[].concat(d.get(x)||[]).includes(v)));
+ if(q&&![x.title,x.english_title,...list(x.primary_genres),...list(x.selling_point_tags)].some(v=>String(v||"").toLowerCase().includes(q)))return false;
+ return dims.every(d=>d.key===exceptKey||filters[d.key].size===0||dimMatches(x,d,filters[d.key]));
 });}
 function renderDirectory(){
  const html=dims.map(d=>{
-  const rows=baseRows(d.key),counts=new Map();
-  rows.forEach(x=>[...new Set([].concat(d.get(x)||[]).filter(Boolean))].forEach(v=>counts.set(v,(counts.get(v)||0)+1)));
-  const vals=[...counts.entries()].sort((a,b)=>a[0].localeCompare(b[0],"zh-CN"));
+  const rows=baseRows(d.key);
+  const vals=d.chips
+   ? d.chips.map(chip=>[chip.label,rows.filter(x=>chipMatches(x,d,chip)).length]).filter(x=>x[1]>0)
+   : [...(()=>{const counts=new Map();rows.forEach(x=>[...new Set([].concat(d.get(x)||[]).filter(Boolean))].forEach(v=>counts.set(v,(counts.get(v)||0)+1)));return counts.entries();})()].sort((a,b)=>a[0].localeCompare(b[0],"zh-CN"));
   if(!vals.length)return "";
   return '<section class="dir-group"><div class="dir-title">'+d.label+'</div><div class="dir-options">'+vals.map(([v,n])=>'<button class="'+(filters[d.key].has(v)?"active":"")+'" data-dim="'+d.key+'" data-value="'+esc(v)+'">'+esc(v)+'<span>'+n+'</span></button>').join("")+'</div></section>';
  }).join("");
