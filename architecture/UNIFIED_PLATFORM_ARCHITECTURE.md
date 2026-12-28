@@ -53,6 +53,15 @@ The integration layer should expose normalized, read-only records with: module_c
 8. Test public A access; B-only, C-only and B+C users; expiry, revocation, direct API access, signed Word links, soft-delete recovery and audit events.
 9. Merge to production only after data parity, permission and regression tests pass.
 
+## Public domestic-only analysis clarification (confirmed 2026-12-28)
+
+- Any analysis that uses only public domestic ranking data (A) is fully public and requires no login or permission, including market overview, ranking movement, platform comparison, genre trends, popularity statistics, and other domestic-only charts/reports.
+- Authentication is required only when a requested page, query, comparison, or report accesses protected novel/IP data (B) or overseas script data (C), including derived facts that reveal those protected records.
+- Therefore the Cross-Module Intelligence Center has a public A-only mode. When a user is not logged in, it must still provide all domestic-only analysis rather than hide the entire analysis centre.
+- A logged-in user with B may additionally access A+B analysis; with C, A+C; with both B and C, A+B+C.
+- If a user lacks B or C, controls and results that depend on those sources must be unavailable and must not leak counts, titles, tags, snippets, embeddings, or inferred information from those protected sources.
+- Domestic-only analysis must not be gated behind an A permission or an A invitation code. There is no A code.
+
 ## Central admin console
 
 - One central console, visible only to the platform owner/super-admin.
