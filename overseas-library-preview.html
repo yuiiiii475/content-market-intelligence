@@ -34,8 +34,8 @@ function closeModals(){document.querySelectorAll(".modal").forEach(x=>x.classLis
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).classList.add("hidden"));
 async function showApp(session){
  if(!session){$("login").classList.remove("hidden");$("app").classList.add("hidden");return;}
- const {data:admin,error}=await db.from("script_admins").select("user_id").eq("user_id",session.user.id).maybeSingle();
- if(error||!admin){await db.auth.signOut();$("login").classList.remove("hidden");msg("loginStatus","当前账号不在剧本库管理员名单中，无法进入管理后台。");return;}
+ const {data:admin,error}=await db.rpc("is_script_admin");
+ if(error||admin!==true){await db.auth.signOut();$("login").classList.remove("hidden");msg("loginStatus","当前账号未通过管理员身份校验，无法进入管理后台。");return;}
  $("login").classList.add("hidden");$("app").classList.remove("hidden");await load();
 }
 $("send").onclick=async()=>{const email=$("email").value.trim();if(!email)return msg("loginStatus","请填写管理员邮箱。");$("send").disabled=true;msg("loginStatus","正在发送登录链接…");const {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:"https://yuiiiii475.github.io/content-market-intelligence/overseas-library-preview.html"}});msg("loginStatus",error?"发送失败："+error.message:"登录链接已发送，请打开邮箱完成验证。");$("send").disabled=false;};
