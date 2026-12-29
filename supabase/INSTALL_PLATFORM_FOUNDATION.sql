@@ -1,9 +1,9 @@
--- Unified platform foundation install bundle
--- Applies identity, B/C grants, secure RPCs, and recoverable user suspension.
--- Additive only; does not alter current domestic dashboard data or overseas script records/files.
+-- Unified Content Market Intelligence Platform: complete additive database bundle
+-- Order: 001 identity/grants; 002 onboarding/admin RPCs; 003 RPC execution; 004 recoverable users;
+-- 005 protected novel table; 006 novel CSV staging/import; 007 analysis views; 008 C storage integration.
+-- Review and apply only to the intended Supabase project. Do not run until CSV import step is ready.
 
--- ===== supabase/migrations/202612290001_platform_identity_and_bc_grants.sql =====
--- Unified platform identity and B/C access foundation
+\n-- ===== supabase/migrations/202612290001_platform_identity_and_bc_grants.sql =====\n-- Unified platform identity and B/C access foundation
 -- Additive migration only: does not alter existing scripts, script_files, Storage objects, or domestic public data.
 -- Apply to the Supabase project only after reviewing this file.
 
@@ -201,10 +201,7 @@ commit;
 -- 4. Before enabling B/C pages, existing scripts/script_files RLS and Storage policies must be updated
 --    to use has_platform_module_access('C') and per-script permissions as appropriate.
 -- 5. Email OTP must be configured with rate limits, allowed redirect URLs, and approved-email onboarding.
-
-
--- ===== supabase/migrations/202612290002_platform_onboarding_admin_rpcs.sql =====
--- Phase 1B: secure onboarding and central B/C grant management RPCs
+\n\n-- ===== supabase/migrations/202612290002_platform_onboarding_admin_rpcs.sql =====\n-- Phase 1B: secure onboarding and central B/C grant management RPCs
 -- Additive migration. Requires 202612290001_platform_identity_and_bc_grants.sql first.
 
 begin;
@@ -420,10 +417,7 @@ grant execute on function public.admin_revoke_platform_grant(uuid) to authentica
 grant execute on function public.admin_list_platform_users() to authenticated;
 
 commit;
-
-
--- ===== supabase/migrations/202612290003_restrict_platform_rpc_execution.sql =====
--- Phase 1C: tighten RPC execution privileges
+\n\n-- ===== supabase/migrations/202612290003_restrict_platform_rpc_execution.sql =====\n-- Phase 1C: tighten RPC execution privileges
 -- Apply after migrations 001 and 002. Removes default PUBLIC/anon execute grants.
 
 begin;
@@ -447,10 +441,7 @@ grant execute on function public.admin_revoke_platform_grant(uuid) to authentica
 grant execute on function public.admin_list_platform_users() to authenticated;
 
 commit;
-
-
--- ===== supabase/migrations/202612290004_recoverable_user_suspension.sql =====
--- Phase 1D: recoverable user suspension and restoration
+\n\n-- ===== supabase/migrations/202612290004_recoverable_user_suspension.sql =====\n-- Phase 1D: recoverable user suspension and restoration
 -- This does not delete accounts, source records, or Word objects.
 
 begin;
@@ -498,3 +489,227 @@ revoke all on function public.admin_set_platform_user_active(uuid,boolean,text) 
 grant execute on function public.admin_set_platform_user_active(uuid,boolean,text) to authenticated;
 
 commit;
+\n\n-- ===== supabase/migrations/202612290005_protected_novel_library.sql =====\n-- B module: protected novel/IP library
+-- Apply only after unified platform foundation migrations 001-004.
+-- CSV data import is delivered separately; do not put the CSV into public GitHub Pages.
+
+begin;
+
+create table if not exists public.novel_library (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  author text,
+  audience text,
+  category text,
+  rating text,
+  words text,
+  status text,
+  tags text,
+  intro text,
+  url text,
+  channel text,
+  performance text,
+  copyright_end text,
+  adaptation text,
+  source text not null,
+  source_id text,
+  major_tags text[] not null default '{}',
+  plot_tags text[] not null default '{}',
+  copyright_status text,
+  possible_duplicate boolean not null default false,
+  matched_drama_major text[] not null default '{}',
+  matched_drama_minor text[] not null default '{}',
+  match_score numeric,
+  match_level text,
+  match_drama_examples text[] not null default '{}',
+  adapt_score numeric,
+  adapt_level text,
+  conflict_score numeric,
+  hook_score numeric,
+  agency_score numeric,
+  relationship_score numeric,
+  episodic_score numeric,
+  score_reason text,
+  rights_review text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz,
+  deleted_by uuid references auth.users(id) on delete set null,
+  deletion_note text
+);
+
+create index if not exists novel_library_source_idx on public.novel_library(source);
+create index if not exists novel_library_rating_idx on public.novel_library(rating);
+create index if not exists novel_library_active_idx on public.novel_library(deleted_at) where deleted_at is null;
+
+alter table public.novel_library enable row level security;
+revoke all on public.novel_library from anon, authenticated;
+grant select on public.novel_library to authenticated;
+
+drop policy if exists "B grant users read active novel library" on public.novel_library;
+create policy "B grant users read active novel library"
+on public.novel_library for select to authenticated
+using (deleted_at is null and public.has_platform_module_access('B'));
+
+drop policy if exists "Platform super admins read all novel rows" on public.novel_library;
+create policy "Platform super admins read all novel rows"
+on public.novel_library for select to authenticated
+using (public.is_platform_super_admin());
+
+commit;
+
+-- Direct client writes are intentionally disabled. Admin mutations must use
+-- audited server-side RPCs/Edge Functions. Import the 5,381-row CSV separately.
+\n\n-- ===== supabase/migrations/202612290006_novel_csv_import.sql =====\n-- Safe CSV staging/import for the B novel library.
+-- Run after migrations 001-004 and 005.
+-- Import novel_library_import_5381.csv into public.novel_library_import_staging via Table Editor.
+-- All staging columns are text to avoid CSV type-inference failures.
+-- Then run the INSERT block below. It is repeat-safe for exact source/title/source_id rows.
+
+begin;
+
+create table if not exists public.novel_library_import_staging (
+ title text, author text, audience text, category text, rating text, words text,
+ status text, tags text, intro text, url text, channel text, performance text,
+ copyright_end text, adaptation text, source text, source_id text,
+ major_tags text, plot_tags text, copyright_status text, possible_duplicate text,
+ matched_drama_major text, matched_drama_minor text, match_score text,
+ match_level text, match_drama_examples text, adapt_score text, adapt_level text,
+ conflict_score text, hook_score text, agency_score text, relationship_score text,
+ episodic_score text, score_reason text, rights_review text
+);
+
+-- Once the CSV is imported into staging, run this block.
+insert into public.novel_library (
+ title,author,audience,category,rating,words,status,tags,intro,url,channel,
+ performance,copyright_end,adaptation,source,source_id,major_tags,plot_tags,
+ copyright_status,possible_duplicate,matched_drama_major,matched_drama_minor,
+ match_score,match_level,match_drama_examples,adapt_score,adapt_level,
+ conflict_score,hook_score,agency_score,relationship_score,episodic_score,
+ score_reason,rights_review
+)
+select
+ s.title,nullif(s.author,''),nullif(s.audience,''),nullif(s.category,''),
+ nullif(s.rating,''),nullif(s.words,''),nullif(s.status,''),nullif(s.tags,''),
+ nullif(s.intro,''),nullif(s.url,''),nullif(s.channel,''),nullif(s.performance,''),
+ nullif(s.copyright_end,''),nullif(s.adaptation,''),s.source,nullif(s.source_id,''),
+ coalesce(nullif(s.major_tags,'')::text[],'{}'::text[]),
+ coalesce(nullif(s.plot_tags,'')::text[],'{}'::text[]),
+ nullif(s.copyright_status,''),coalesce(nullif(s.possible_duplicate,'')::boolean,false),
+ coalesce(nullif(s.matched_drama_major,'')::text[],'{}'::text[]),
+ coalesce(nullif(s.matched_drama_minor,'')::text[],'{}'::text[]),
+ nullif(s.match_score,'')::numeric,nullif(s.match_level,''),
+ coalesce(nullif(s.match_drama_examples,'')::text[],'{}'::text[]),
+ nullif(s.adapt_score,'')::numeric,nullif(s.adapt_level,''),
+ nullif(s.conflict_score,'')::numeric,nullif(s.hook_score,'')::numeric,
+ nullif(s.agency_score,'')::numeric,nullif(s.relationship_score,'')::numeric,
+ nullif(s.episodic_score,'')::numeric,nullif(s.score_reason,''),
+ nullif(s.rights_review,'')
+from public.novel_library_import_staging s
+where not exists (
+ select 1 from public.novel_library n
+ where n.source = s.source
+   and coalesce(n.source_id,'') = coalesce(s.source_id,'')
+   and n.title = s.title
+   and coalesce(n.author,'') = coalesce(s.author,'')
+);
+
+commit;
+
+-- Validation queries
+select count(*) as staging_rows from public.novel_library_import_staging;
+select count(*) as imported_rows from public.novel_library where deleted_at is null;
+select source,count(*) as rows from public.novel_library where deleted_at is null group by source order by source;
+select count(*) as rows_missing_title from public.novel_library where deleted_at is null and coalesce(title,'')='';
+\n\n-- ===== supabase/migrations/202612290007_overseas_catalogue_and_analysis_views.sql =====\n-- Phase 2A: expose overseas catalogue metadata to C-authorized users.
+-- This does NOT grant Word file access. Original DOCX objects remain private and
+-- continue to require the existing per-script permission check in Storage.
+
+begin;
+
+alter table public.scripts enable row level security;
+alter table public.script_files enable row level security;
+
+drop policy if exists "C grant users read overseas script catalogue" on public.scripts;
+create policy "C grant users read overseas script catalogue"
+on public.scripts for select to authenticated
+using (public.has_platform_module_access('C') or public.is_script_admin());
+
+drop policy if exists "C grant users read overseas file metadata" on public.script_files;
+create policy "C grant users read overseas file metadata"
+on public.script_files for select to authenticated
+using (public.has_platform_module_access('C') or public.is_script_admin());
+
+grant select on public.scripts to authenticated;
+grant select on public.script_files to authenticated;
+
+-- Read-only, permission-aware adapters for the cross-module analysis layer.
+create or replace view public.platform_novel_analysis
+with (security_invoker = true)
+as
+select id as source_record_id,
+       'B'::text as module_code,
+       title, author, source, audience, category,
+       major_tags as primary_genres,
+       plot_tags as selling_point_tags,
+       rating, status, copyright_status,
+       updated_at
+from public.novel_library
+where deleted_at is null;
+
+create or replace view public.platform_overseas_analysis
+with (security_invoker = true)
+as
+select id as source_record_id,
+       'C'::text as module_code,
+       title, english_title, source_platform, script_type,
+       language, country_region,
+       primary_genres, selling_point_tags,
+       status, updated_at
+from public.scripts
+where status = 'active';
+
+grant select on public.platform_novel_analysis to authenticated;
+grant select on public.platform_overseas_analysis to authenticated;
+
+commit;
+
+-- Security note:
+-- The views use security_invoker so underlying RLS policies remain effective.
+-- A C grant permits catalogue metadata. Reading a Word original still requires
+-- the existing per-script can_read_script permission and private Storage policy.
+\n\n-- ===== supabase/migrations/202612290008_connect_c_grants_to_script_storage_access.sql =====\n-- Phase 2B: make C module grants effective for catalogue and original-file access.
+-- The Storage SELECT policy already delegates to can_read_script(script_id).
+-- This extends that helper without weakening per-script permissions for non-C users.
+
+begin;
+
+create or replace function public.can_read_script(target_script_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select
+    public.is_script_admin()
+    or public.has_platform_module_access('C')
+    or exists (
+      select 1
+      from public.script_permissions p
+      where p.script_id = target_script_id
+        and p.user_id = (select auth.uid())
+        and p.can_read = true
+    );
+$$;
+
+revoke all on function public.can_read_script(uuid) from public, anon;
+grant execute on function public.can_read_script(uuid) to authenticated;
+
+commit;
+
+-- Result:
+-- * A user with active C grant can read overseas catalogue and its private originals.
+-- * A user without C can only read individual scripts explicitly granted in script_permissions.
+-- * Platform admins retain access.
+-- * No public/anon access is added.
