@@ -1,71 +1,50 @@
-# Deployment and acceptance checklist
+# Unified platform deployment and acceptance checklist
 
-This is a staged deployment guide for the unified content market intelligence platform. Production is not switched by these files alone.
+## Production safety
+- Domestic rankings (A) remain fully public.
+- Novel booklists (B) and overseas scripts (C) are protected modules.
+- Overseas script catalogue and Word originals remain private; existing 399 scripts and 399 linked originals must remain unchanged.
+- Never put B/C CSVs, source records, invitation codes, or secrets in public GitHub Pages assets.
+- Deploy only after backup and successful staging tests.
 
-## Current production safeguards
+## Supabase deployment order
+1. Back up the target Supabase project and record current scripts, script_files and Storage object counts.
+2. Apply migration 001 (platform users, grants, admins, helper functions).
+3. Apply migrations 002-004 (identity claim, admin RPCs, RPC grants, recoverable account suspension).
+4. Apply migration 005 (protected novel table).
+5. Apply migration 006 once to create the staging table.
+6. Import novel_library_import_5381_supabase.csv into public.novel_library_import_staging, mapping all 34 columns by header.
+7. Run the INSERT and validation queries from migration 006. Expected source counts: 粉雾书单 27; 落尘书单 40; 平治文学海外版权书单 5,314; total 5,381; no blank titles.
+8. Apply migrations 007-011 (analysis views, C catalogue and Word authorization, module admin roles, audit reader, legacy C admin bridge).
+9. Configure Supabase email OTP template to include {{ .Token }}, allowed redirect URLs, rate limits and resend throttling.
 
-- The existing domestic dashboard remains public and unchanged.
-- The existing overseas library and its 399 script records / 399 Word objects remain unchanged.
-- The novel library CSV is a separate import artifact. Do not publish it under GitHub Pages or any public static directory.
-- Apply database migrations only to the intended Supabase project after reviewing the SQL.
+Do not run the concatenated SQL bundle blindly: migration 006 requires the CSV import pause between staging table creation and INSERT/validation.
 
-## Safe database deployment order
+## Current platform modules
+- A: public domestic dashboard and public domestic-only analysis.
+- B: independent novel catalogue page, requires active B grant.
+- C: overseas script catalogue and Word reader, requires active C grant. Original DOCX access is private and uses signed links.
+- D: cross-module intelligence. Anonymous users get A-only; B users get A+B; C users get A+C; B+C users get A+B+C.
 
-1. Back up the Supabase database and record the current overseas Storage object count.
-2. Apply migrations 001-004 (identity, B/C grants, RPCs, recoverable user suspension).
-3. Apply migration 005 (protected novel library table).
-4. Apply migration 006 once to create the staging table.
-5. Import the supplied 5,381-row CSV into public.novel_library_import_staging using Supabase Table Editor. Confirm the CSV header maps to the 34 staging columns.
-6. Run the INSERT and validation statements in migration 006. Confirm staging_rows equals 5,381, imported_rows equals the expected source count, and the per-source counts reconcile to the source CSV.
-7. Apply migrations 007-011 (analysis views, C catalogue/storage access, module admins, audit reader, unified C admin check).
-8. Run the security and regression tests below before giving any B/C access to employees.
+## Acceptance tests
+- Anonymous access to domestic dashboard and A-only analytics.
+- Registered but ungranted user cannot read B or C tables/views.
+- B-only can read novel catalogue, not overseas catalogue.
+- C-only can read overseas catalogue and permitted Word originals, not novel catalogue.
+- B+C can read both catalogues and cross-analysis.
+- Expired/revoked B/C grants are denied on direct REST/RPC/Storage requests.
+- B/C module admins can administer only their module.
+- Super admin can register users, grant/revoke B/C, suspend/restore users, assign module admins and read audit.
+- Soft-deleted novel rows are hidden to normal readers and restorable by authorized B admin.
+- Existing 399 script rows, 399 current file links and private Storage policies remain unchanged.
+- CSV staging count 5,381; imported source counts match; no blank titles; source IDs/title/author uniqueness verified.
+- Regression-test domestic dashboard, novel page, overseas preview, overseas admin, unified portal and cross-module intelligence.
 
-Do not run the full concatenated INSTALL_PLATFORM_FOUNDATION.sql as a single blind paste before the staging CSV import. It is a reference bundle of ordered migrations; migration 006 needs the CSV import between table creation and its INSERT/validation block.
-
-## First-time platform owner checks
-
-- Confirm the pre-seeded super-admin auth UUID is still the intended owner account in Supabase Auth.
-- Confirm platform owner email is pre-registered in public.platform_users with the same lowercase email.
-- Confirm Supabase Auth email OTP delivery, rate limits, and allowed redirect URLs for:
-  - https://yuiiiii475.github.io/content-market-intelligence/platform-admin.html
-  - https://yuiiiii475.github.io/content-market-intelligence/novel-library.html
-  - https://yuiiiii475.github.io/content-market-intelligence/cross-module-intelligence.html
-  - https://yuiiiii475.github.io/content-market-intelligence/overseas-library-preview.html
-
-## Acceptance matrix
-
-| Scenario | Expected result |
-|---|---|
-| Anonymous visitor | Domestic dashboard and A-only analysis work |
-| Registered user without B/C | Public A only; no novel or overseas metadata |
-| B grant active | Novel catalogue readable; no overseas metadata |
-| C grant active | Overseas catalogue readable; no novel metadata |
-| B+C grants active | Both catalogues readable; full cross-module comparison |
-| B expired/revoked | Novel access denied on the next server-side request |
-| C expired/revoked | Overseas catalogue and private Word access denied |
-| Individual script permission without C | Only explicitly permitted script may be read |
-| Non-admin B user | Cannot write, archive, restore, or manage novel rows |
-| Super admin | Can register users, grant/revoke B/C, suspend/restore users, read audit log |
-| Module admin B/C | Can manage only their assigned module |
-| Soft-deleted novel | Hidden from ordinary B users; recoverable by authorized module admin |
-| Direct REST/Storage requests | Same authorization as UI; no frontend-only security |
-
-## Data integrity checks
-
-- Novel source counts and total count match the imported CSV.
-- No blank titles.
-- Preserve source, rating, rights fields, major tags, plot tags, match fields and adaptation assessment fields.
-- Do not deduplicate rows unless source ID/title/author comparison confirms they are true duplicates.
-- Overseas scripts remain 399 and linked current files remain 399.
-- Existing private Storage object paths and policies remain intact.
-- Domestic public dashboard and its public data file remain available.
-
-## Known remaining work before production
-
-- Execute staged database migration and CSV import in Supabase.
-- Verify actual owner/admin identity and email OTP flow.
-- Verify B/C RLS and Storage policies with real test accounts.
-- Add server-side audit events for novel/overseas content reads and signed URL issuance.
-- Move B/C module management writes behind audited RPCs/Edge Functions; do not rely on browser-side GRANT alone.
-- Complete regression tests for domestic dashboard, novel module, overseas module and unified navigation.
-- Review and merge the feature branch only after acceptance checks pass.
+## Current limitations before production
+- Supabase migrations and CSV import have not been executed in the live project from this workflow.
+- Real email OTP delivery and redirect flow have not been tested.
+- Live B/C RLS and Storage tests have not been run.
+- Existing domestic dashboard still contains its historical embedded novel/IP module; keep it until independent B data parity and feature parity are verified.
+- Novel editing currently uses direct client updates under RLS; add audited server-side write RPCs before delegating B module admin access broadly.
+- C catalogue read is grant-based; confirm per-script grants and private Word signed URLs using separate test accounts.
+- Merge the draft PR and switch production Pages only after all acceptance checks pass.
