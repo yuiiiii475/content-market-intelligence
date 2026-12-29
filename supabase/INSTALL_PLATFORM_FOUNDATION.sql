@@ -1,5 +1,6 @@
 -- Unified platform additive database migration bundle, ordered 001-011.
--- Do not run as one script before staged CSV import; see README_DEPLOYMENT.md for safe deployment order.
+-- IMPORTANT: migration 006 has a staging-table creation step, a CSV import pause, then an INSERT/validation step.
+-- Do not paste/run this whole bundle blindly as one transaction. Follow README_DEPLOYMENT.md.
 
 -- ===== supabase/migrations/202612290001_platform_identity_and_bc_grants.sql =====
 -- Unified platform identity and B/C access foundation
@@ -42,20 +43,22 @@ create index if not exists platform_module_grants_active_idx
   where revoked_at is null;
 
 create table if not exists public.platform_admins (
-  user_id uuid primary key references auth.users(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
   admin_role text not null default 'super_admin'
     check (admin_role in ('super_admin','module_admin')),
-  module_code text check (module_code in ('B','C') or module_code is null),
+  module_code text not null default '*'
+    check (module_code in ('*','B','C')),
   created_at timestamptz not null default now(),
+  primary key (user_id, admin_role, module_code),
   constraint platform_admin_scope check (
-    (admin_role = 'super_admin' and module_code is null)
-    or (admin_role = 'module_admin' and module_code is not null)
+    (admin_role = 'super_admin' and module_code = '*')
+    or (admin_role = 'module_admin' and module_code in ('B','C'))
   )
 );
 
 -- Seed the existing verified platform owner/admin account.
 insert into public.platform_admins(user_id, admin_role, module_code)
-values ('7b2382f9-2eba-46a5-a52d-d59ef0f7632b'::uuid, 'super_admin', null)
+values ('7b2382f9-2eba-46a5-a52d-d59ef0f7632b'::uuid, 'super_admin', '*')
 on conflict (user_id) do nothing;
 
 create table if not exists public.platform_audit_log (
@@ -866,8 +869,7 @@ begin
   if p_enabled then
     insert into public.platform_admins(user_id,admin_role,module_code)
     values (p_user_id,'module_admin',p_module_code)
-    on conflict (user_id) do update
-      set admin_role='module_admin',module_code=excluded.module_code;
+    on conflict (user_id,admin_role,module_code) do nothing;
     insert into public.platform_audit_log(actor_user_id,module_code,action,target_record_id,details)
     values ((select auth.uid()),p_module_code,'assign_module_admin',p_user_id::text,
             jsonb_build_object('module_code',p_module_code));
