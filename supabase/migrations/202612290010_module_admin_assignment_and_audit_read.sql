@@ -22,8 +22,7 @@ begin
   if p_enabled then
     insert into public.platform_admins(user_id,admin_role,module_code)
     values (p_user_id,'module_admin',p_module_code)
-    on conflict (user_id) do update
-      set admin_role='module_admin',module_code=excluded.module_code;
+    on conflict (user_id,admin_role,module_code) do nothing;
     insert into public.platform_audit_log(actor_user_id,module_code,action,target_record_id,details)
     values ((select auth.uid()),p_module_code,'assign_module_admin',p_user_id::text,
             jsonb_build_object('module_code',p_module_code));
