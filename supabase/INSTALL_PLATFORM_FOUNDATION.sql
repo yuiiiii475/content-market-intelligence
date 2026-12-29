@@ -1,9 +1,9 @@
 -- Unified Content Market Intelligence Platform: complete additive database bundle
--- Order: 001 identity/grants; 002 onboarding/admin RPCs; 003 RPC execution; 004 recoverable users;
--- 005 protected novel table; 006 novel CSV staging/import; 007 analysis views; 008 C storage integration.
--- Review and apply only to the intended Supabase project. Do not run until CSV import step is ready.
+-- Ordered migrations 001-008. Review before applying to the intended Supabase project.
+-- Import CSV into novel_library_import_staging between migrations 006 and 007 if following staged deployment.
 
-\n-- ===== supabase/migrations/202612290001_platform_identity_and_bc_grants.sql =====\n-- Unified platform identity and B/C access foundation
+-- ===== supabase/migrations/202612290001_platform_identity_and_bc_grants.sql =====
+-- Unified platform identity and B/C access foundation
 -- Additive migration only: does not alter existing scripts, script_files, Storage objects, or domestic public data.
 -- Apply to the Supabase project only after reviewing this file.
 
@@ -201,7 +201,10 @@ commit;
 -- 4. Before enabling B/C pages, existing scripts/script_files RLS and Storage policies must be updated
 --    to use has_platform_module_access('C') and per-script permissions as appropriate.
 -- 5. Email OTP must be configured with rate limits, allowed redirect URLs, and approved-email onboarding.
-\n\n-- ===== supabase/migrations/202612290002_platform_onboarding_admin_rpcs.sql =====\n-- Phase 1B: secure onboarding and central B/C grant management RPCs
+
+
+-- ===== supabase/migrations/202612290002_platform_onboarding_admin_rpcs.sql =====
+-- Phase 1B: secure onboarding and central B/C grant management RPCs
 -- Additive migration. Requires 202612290001_platform_identity_and_bc_grants.sql first.
 
 begin;
@@ -417,7 +420,10 @@ grant execute on function public.admin_revoke_platform_grant(uuid) to authentica
 grant execute on function public.admin_list_platform_users() to authenticated;
 
 commit;
-\n\n-- ===== supabase/migrations/202612290003_restrict_platform_rpc_execution.sql =====\n-- Phase 1C: tighten RPC execution privileges
+
+
+-- ===== supabase/migrations/202612290003_restrict_platform_rpc_execution.sql =====
+-- Phase 1C: tighten RPC execution privileges
 -- Apply after migrations 001 and 002. Removes default PUBLIC/anon execute grants.
 
 begin;
@@ -441,7 +447,10 @@ grant execute on function public.admin_revoke_platform_grant(uuid) to authentica
 grant execute on function public.admin_list_platform_users() to authenticated;
 
 commit;
-\n\n-- ===== supabase/migrations/202612290004_recoverable_user_suspension.sql =====\n-- Phase 1D: recoverable user suspension and restoration
+
+
+-- ===== supabase/migrations/202612290004_recoverable_user_suspension.sql =====
+-- Phase 1D: recoverable user suspension and restoration
 -- This does not delete accounts, source records, or Word objects.
 
 begin;
@@ -489,7 +498,10 @@ revoke all on function public.admin_set_platform_user_active(uuid,boolean,text) 
 grant execute on function public.admin_set_platform_user_active(uuid,boolean,text) to authenticated;
 
 commit;
-\n\n-- ===== supabase/migrations/202612290005_protected_novel_library.sql =====\n-- B module: protected novel/IP library
+
+
+-- ===== supabase/migrations/202612290005_protected_novel_library.sql =====
+-- B module: protected novel/IP library
 -- Apply only after unified platform foundation migrations 001-004.
 -- CSV data import is delivered separately; do not put the CSV into public GitHub Pages.
 
@@ -560,7 +572,10 @@ commit;
 
 -- Direct client writes are intentionally disabled. Admin mutations must use
 -- audited server-side RPCs/Edge Functions. Import the 5,381-row CSV separately.
-\n\n-- ===== supabase/migrations/202612290006_novel_csv_import.sql =====\n-- Safe CSV staging/import for the B novel library.
+
+
+-- ===== supabase/migrations/202612290006_novel_csv_import.sql =====
+-- Safe CSV staging/import for the B novel library.
 -- Run after migrations 001-004 and 005.
 -- Import novel_library_import_5381.csv into public.novel_library_import_staging via Table Editor.
 -- All staging columns are text to avoid CSV type-inference failures.
@@ -621,7 +636,10 @@ select count(*) as staging_rows from public.novel_library_import_staging;
 select count(*) as imported_rows from public.novel_library where deleted_at is null;
 select source,count(*) as rows from public.novel_library where deleted_at is null group by source order by source;
 select count(*) as rows_missing_title from public.novel_library where deleted_at is null and coalesce(title,'')='';
-\n\n-- ===== supabase/migrations/202612290007_overseas_catalogue_and_analysis_views.sql =====\n-- Phase 2A: expose overseas catalogue metadata to C-authorized users.
+
+
+-- ===== supabase/migrations/202612290007_overseas_catalogue_and_analysis_views.sql =====
+-- Phase 2A: expose overseas catalogue metadata to C-authorized users.
 -- This does NOT grant Word file access. Original DOCX objects remain private and
 -- continue to require the existing per-script permission check in Storage.
 
@@ -678,7 +696,10 @@ commit;
 -- The views use security_invoker so underlying RLS policies remain effective.
 -- A C grant permits catalogue metadata. Reading a Word original still requires
 -- the existing per-script can_read_script permission and private Storage policy.
-\n\n-- ===== supabase/migrations/202612290008_connect_c_grants_to_script_storage_access.sql =====\n-- Phase 2B: make C module grants effective for catalogue and original-file access.
+
+
+-- ===== supabase/migrations/202612290008_connect_c_grants_to_script_storage_access.sql =====
+-- Phase 2B: make C module grants effective for catalogue and original-file access.
 -- The Storage SELECT policy already delegates to can_read_script(script_id).
 -- This extends that helper without weakening per-script permissions for non-C users.
 
