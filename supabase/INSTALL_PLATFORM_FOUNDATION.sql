@@ -1,6 +1,5 @@
--- Unified Content Market Intelligence Platform: complete additive database bundle
--- Ordered migrations 001-009. Review before applying to the intended Supabase project.
--- Import CSV into novel_library_import_staging after migration 006 and before validating migration 007 views.
+-- Unified platform additive database migration bundle, ordered 001-011.
+-- Do not run as one script before staged CSV import; see README_DEPLOYMENT.md for safe deployment order.
 
 -- ===== supabase/migrations/202612290001_platform_identity_and_bc_grants.sql =====
 -- Unified platform identity and B/C access foundation
@@ -838,5 +837,111 @@ revoke all on function public.admin_soft_delete_novel(uuid,text) from public, an
 revoke all on function public.admin_restore_novel(uuid) from public, anon;
 grant execute on function public.admin_soft_delete_novel(uuid,text) to authenticated;
 grant execute on function public.admin_restore_novel(uuid) to authenticated;
+
+commit;
+
+
+-- ===== supabase/migrations/202612290010_module_admin_assignment_and_audit_read.sql =====
+-- Phase 2D: central administration for module admins and audit history.
+
+begin;
+
+create or replace function public.admin_set_module_admin(
+  p_user_id uuid,
+  p_module_code text,
+  p_enabled boolean
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.is_platform_super_admin() then
+    raise exception 'Super administrator permission required';
+  end if;
+  if p_module_code not in ('B','C') then
+    raise exception 'Only B and C have restricted module administrators';
+  end if;
+  if p_enabled then
+    insert into public.platform_admins(user_id,admin_role,module_code)
+    values (p_user_id,'module_admin',p_module_code)
+    on conflict (user_id) do update
+      set admin_role='module_admin',module_code=excluded.module_code;
+    insert into public.platform_audit_log(actor_user_id,module_code,action,target_record_id,details)
+    values ((select auth.uid()),p_module_code,'assign_module_admin',p_user_id::text,
+            jsonb_build_object('module_code',p_module_code));
+  else
+    delete from public.platform_admins
+     where user_id=p_user_id
+       and admin_role='module_admin'
+       and module_code=p_module_code;
+    insert into public.platform_audit_log(actor_user_id,module_code,action,target_record_id,details)
+    values ((select auth.uid()),p_module_code,'remove_module_admin',p_user_id::text,
+            jsonb_build_object('module_code',p_module_code));
+  end if;
+  return true;
+end;
+$$;
+
+create or replace function public.admin_read_platform_audit(p_limit integer default 200)
+returns table (
+  audit_id bigint,
+  occurred_at timestamptz,
+  actor_user_id uuid,
+  target_platform_user_id uuid,
+  module_code text,
+  action text,
+  target_record_id text,
+  details jsonb
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.is_platform_super_admin() then
+    raise exception 'Super administrator permission required';
+  end if;
+  return query
+  select l.id,l.created_at,l.actor_user_id,l.target_platform_user_id,
+         l.module_code,l.action,l.target_record_id,l.details
+  from public.platform_audit_log l
+  order by l.created_at desc
+  limit greatest(1,least(coalesce(p_limit,200),1000));
+end;
+$$;
+
+revoke all on function public.admin_set_module_admin(uuid,text,boolean) from public, anon;
+revoke all on function public.admin_read_platform_audit(integer) from public, anon;
+grant execute on function public.admin_set_module_admin(uuid,text,boolean) to authenticated;
+grant execute on function public.admin_read_platform_audit(integer) to authenticated;
+
+commit;
+
+
+-- ===== supabase/migrations/202612290011_unify_overseas_module_admin.sql =====
+-- Phase 2E: connect unified C module-admin role to existing overseas admin checks.
+-- Keeps the legacy script_admins row working during transition.
+
+begin;
+
+create or replace function public.is_script_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.script_admins a
+    where a.user_id = (select auth.uid())
+  )
+  or public.is_platform_module_admin('C');
+$$;
+
+revoke all on function public.is_script_admin() from public, anon;
+grant execute on function public.is_script_admin() to authenticated;
 
 commit;
