@@ -1,5 +1,6 @@
--- Unified platform additive database migration bundle, ordered 001-011.
--- IMPORTANT: follow README_DEPLOYMENT.md; migration 006 requires CSV import between staging-table creation and INSERT/validation.
+-- Unified platform additive migration bundle, ordered 001-013.
+-- IMPORTANT: do not execute as one blind paste. Migration 006 requires a pause for CSV import.
+-- Follow README_DEPLOYMENT.md and run on a backed-up Supabase project.
 
 -- ===== supabase/migrations/202612290001_platform_identity_and_bc_grants.sql =====
 -- Unified platform identity and B/C access foundation
@@ -102,7 +103,7 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $$
   select public.is_platform_super_admin()
     or exists (
       select 1 from public.platform_admins a
@@ -110,7 +111,7 @@ as $
         and a.admin_role = 'module_admin'
         and a.module_code = target_module
     );
-$;
+$$;
 
 create or replace function public.current_platform_user_id()
 returns uuid
@@ -279,16 +280,16 @@ begin
       where g.platform_user_id = v_user.id and g.module_code = 'B'
         and g.revoked_at is null and g.starts_at <= now()
         and (g.ends_at is null or g.ends_at > now())
-    ),
+    ) or public.is_platform_module_admin('B') or public.is_platform_super_admin(),
     'has_c', exists (
       select 1 from public.platform_module_grants g
       where g.platform_user_id = v_user.id and g.module_code = 'C'
         and g.revoked_at is null and g.starts_at <= now()
         and (g.ends_at is null or g.ends_at > now())
-    )
+    ) or public.is_platform_module_admin('C') or public.is_platform_super_admin()
   );
 end;
-$$;
+$;
 
 create or replace function public.admin_register_platform_user(
   p_email text,
@@ -971,4 +972,39 @@ $$;
 revoke all on function public.is_script_admin() from public, anon;
 grant execute on function public.is_script_admin() to authenticated;
 
+commit;
+
+
+-- ===== supabase/migrations/202612290012_audit_novel_changes.sql =====
+-- Phase 2F: audit novel metadata writes.
+begin;
+create or replace function public.audit_novel_library_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into public.platform_audit_log(actor_user_id,module_code,action,target_record_id,details)
+  values ((select auth.uid()),'B',
+          case when tg_op='INSERT' then 'create_novel' else 'update_novel' end,
+          coalesce(new.id::text,old.id::text),
+          jsonb_build_object('title',coalesce(new.title,old.title),'source',coalesce(new.source,old.source),'operation',tg_op));
+  return coalesce(new,old);
+end;
+$$;
+drop trigger if exists audit_novel_library_change on public.novel_library;
+create trigger audit_novel_library_change
+after insert or update on public.novel_library
+for each row execute function public.audit_novel_library_change();
+commit;
+
+
+-- ===== supabase/migrations/202612290013_novel_admin_archive_visibility.sql =====
+-- Phase 2G: B module admins can view archived rows for recovery.
+begin;
+drop policy if exists "B admins read all novel rows including archived" on public.novel_library;
+create policy "B admins read all novel rows including archived"
+on public.novel_library for select to authenticated
+using (public.is_platform_module_admin('B') or public.is_platform_super_admin());
 commit;
