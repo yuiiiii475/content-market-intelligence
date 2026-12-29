@@ -51,6 +51,13 @@ create table if not exists public.platform_admins (
   )
 );
 
+insert into public.platform_users(email, display_name, is_active)
+values ('yuiwen0475@gmail.com', '平台总管理员', true)
+on conflict (email) do update
+  set display_name = coalesce(public.platform_users.display_name, excluded.display_name),
+      is_active = true,
+      updated_at = now();
+
 -- Seed the existing verified platform owner/admin account.
 insert into public.platform_admins(user_id, admin_role, module_code)
 values ('7b2382f9-2eba-46a5-a52d-d59ef0f7632b'::uuid, 'super_admin', '*')
