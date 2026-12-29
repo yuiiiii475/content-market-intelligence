@@ -62,6 +62,17 @@ The integration layer should expose normalized, read-only records with: module_c
 - If a user lacks B or C, controls and results that depend on those sources must be unavailable and must not leak counts, titles, tags, snippets, embeddings, or inferred information from those protected sources.
 - Domestic-only analysis must not be gated behind an A permission or an A invitation code. There is no A code.
 
+## Confirmed login and onboarding flow (2026-12-29; initial version, revisable)
+
+- Use company-email one-time verification code as the initial sign-in method for B/C protected areas.
+- Domestic A remains fully public and can be used without signing in.
+- The platform owner or central administrator pre-registers approved employee email addresses and assigns B and/or C grants with start/end dates. Users do not self-assign protected permissions.
+- On first access to B/C, the employee enters their company email and verifies the one-time code. The authenticated identity is associated with the pre-registered user record and active grants.
+- After successful verification, keep a secure session so routine visits do not require a new code each time. Re-authenticate on a new device, explicit sign-out, expired session, or configured sensitive actions.
+- B/C expiry or revocation removes the corresponding access server-side even if the user still has an active login session.
+- The login flow is an initial product decision and may be revised after real team usage and feedback; implement it behind replaceable authentication/authorization interfaces to avoid coupling module business logic to one provider.
+- Before production, verify company mail delivery, code expiry, resend throttling, rate limits, session lifetime, logout, account recovery, and audit logging. Do not promise a fixed login duration until configured and tested.
+
 ## Central admin console
 
 - One central console, visible only to the platform owner/super-admin.
