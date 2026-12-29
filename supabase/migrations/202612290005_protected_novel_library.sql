@@ -58,7 +58,7 @@ grant select on public.novel_library to authenticated;
 drop policy if exists "B grant users read active novel library" on public.novel_library;
 create policy "B grant users read active novel library"
 on public.novel_library for select to authenticated
-using (deleted_at is null and public.has_platform_module_access('B'));
+using (deleted_at is null and (public.has_platform_module_access('B') or public.is_platform_module_admin('B')));
 
 drop policy if exists "Platform super admins read all novel rows" on public.novel_library;
 create policy "Platform super admins read all novel rows"
