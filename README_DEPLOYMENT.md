@@ -15,7 +15,7 @@
 5. Apply migration 006 once to create the staging table.
 6. Import novel_library_import_5381_supabase.csv into public.novel_library_import_staging, mapping all 34 columns by header.
 7. Run the INSERT and validation queries from migration 006. Expected source counts: 粉雾书单 27; 落尘书单 40; 平治文学海外版权书单 5,314; total 5,381; no blank titles.
-8. Apply migrations 007-011 (analysis views, C catalogue and Word authorization, module admin roles, audit reader, legacy C admin bridge).
+8. Apply migrations 007-013 (analysis views, C catalogue and Word authorization, module admin roles, audit readers, legacy C admin bridge, novel audit, archived-row recovery visibility).
 9. Configure Supabase email OTP template to include {{ .Token }}, allowed redirect URLs, rate limits and resend throttling.
 
 Do not run the concatenated SQL bundle blindly: migration 006 requires the CSV import pause between staging table creation and INSERT/validation.
