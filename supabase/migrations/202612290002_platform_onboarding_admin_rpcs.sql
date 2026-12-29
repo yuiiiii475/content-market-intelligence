@@ -48,16 +48,16 @@ begin
       where g.platform_user_id = v_user.id and g.module_code = 'B'
         and g.revoked_at is null and g.starts_at <= now()
         and (g.ends_at is null or g.ends_at > now())
-    ),
+    ) or public.is_platform_module_admin('B') or public.is_platform_super_admin(),
     'has_c', exists (
       select 1 from public.platform_module_grants g
       where g.platform_user_id = v_user.id and g.module_code = 'C'
         and g.revoked_at is null and g.starts_at <= now()
         and (g.ends_at is null or g.ends_at > now())
-    )
+    ) or public.is_platform_module_admin('C') or public.is_platform_super_admin()
   );
 end;
-$$;
+$;
 
 create or replace function public.admin_register_platform_user(
   p_email text,
