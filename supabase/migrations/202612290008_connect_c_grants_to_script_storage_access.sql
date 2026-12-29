@@ -12,7 +12,9 @@ security definer
 set search_path = ''
 as $$
   select
-    public.is_script_admin()
+    public.is_platform_super_admin()
+    or public.is_platform_module_admin('C')
+    or public.is_script_admin()
     or public.has_platform_module_access('C')
     or exists (
       select 1
