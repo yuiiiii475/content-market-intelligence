@@ -1,6 +1,5 @@
 -- Unified platform additive database migration bundle, ordered 001-011.
--- IMPORTANT: migration 006 has a staging-table creation step, a CSV import pause, then an INSERT/validation step.
--- Do not paste/run this whole bundle blindly as one transaction. Follow README_DEPLOYMENT.md.
+-- IMPORTANT: follow README_DEPLOYMENT.md; migration 006 requires CSV import between staging-table creation and INSERT/validation.
 
 -- ===== supabase/migrations/202612290001_platform_identity_and_bc_grants.sql =====
 -- Unified platform identity and B/C access foundation
@@ -56,10 +55,17 @@ create table if not exists public.platform_admins (
   )
 );
 
+insert into public.platform_users(email, display_name, is_active)
+values ('yuiwen0475@gmail.com', '平台总管理员', true)
+on conflict (email) do update
+  set display_name = coalesce(public.platform_users.display_name, excluded.display_name),
+      is_active = true,
+      updated_at = now();
+
 -- Seed the existing verified platform owner/admin account.
 insert into public.platform_admins(user_id, admin_role, module_code)
 values ('7b2382f9-2eba-46a5-a52d-d59ef0f7632b'::uuid, 'super_admin', '*')
-on conflict (user_id) do nothing;
+on conflict (user_id, admin_role, module_code) do nothing;
 
 create table if not exists public.platform_audit_log (
   id bigint generated always as identity primary key,
@@ -89,6 +95,22 @@ as $$
       and a.admin_role = 'super_admin'
   );
 $$;
+
+create or replace function public.is_platform_module_admin(target_module text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select public.is_platform_super_admin()
+    or exists (
+      select 1 from public.platform_admins a
+      where a.user_id = (select auth.uid())
+        and a.admin_role = 'module_admin'
+        and a.module_code = target_module
+    );
+$;
 
 create or replace function public.current_platform_user_id()
 returns uuid
@@ -191,6 +213,7 @@ on public.platform_audit_log for select to authenticated
 using (public.is_platform_super_admin());
 
 grant execute on function public.is_platform_super_admin() to authenticated;
+grant execute on function public.is_platform_module_admin(text) to authenticated;
 grant execute on function public.current_platform_user_id() to authenticated;
 grant execute on function public.has_platform_module_access(text) to authenticated;
 
@@ -563,7 +586,7 @@ grant select on public.novel_library to authenticated;
 drop policy if exists "B grant users read active novel library" on public.novel_library;
 create policy "B grant users read active novel library"
 on public.novel_library for select to authenticated
-using (deleted_at is null and public.has_platform_module_access('B'));
+using (deleted_at is null and (public.has_platform_module_access('B') or public.is_platform_module_admin('B')));
 
 drop policy if exists "Platform super admins read all novel rows" on public.novel_library;
 create policy "Platform super admins read all novel rows"
@@ -715,7 +738,9 @@ security definer
 set search_path = ''
 as $$
   select
-    public.is_script_admin()
+    public.is_platform_super_admin()
+    or public.is_platform_module_admin('C')
+    or public.is_script_admin()
     or public.has_platform_module_access('C')
     or exists (
       select 1
