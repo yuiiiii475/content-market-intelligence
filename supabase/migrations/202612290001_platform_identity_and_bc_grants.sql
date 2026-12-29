@@ -61,7 +61,7 @@ on conflict (email) do update
 -- Seed the existing verified platform owner/admin account.
 insert into public.platform_admins(user_id, admin_role, module_code)
 values ('7b2382f9-2eba-46a5-a52d-d59ef0f7632b'::uuid, 'super_admin', '*')
-on conflict (user_id) do nothing;
+on conflict (user_id, admin_role, module_code) do nothing;
 
 create table if not exists public.platform_audit_log (
   id bigint generated always as identity primary key,
@@ -91,6 +91,22 @@ as $$
       and a.admin_role = 'super_admin'
   );
 $$;
+
+create or replace function public.is_platform_module_admin(target_module text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select public.is_platform_super_admin()
+    or exists (
+      select 1 from public.platform_admins a
+      where a.user_id = (select auth.uid())
+        and a.admin_role = 'module_admin'
+        and a.module_code = target_module
+    );
+$;
 
 create or replace function public.current_platform_user_id()
 returns uuid
@@ -193,6 +209,7 @@ on public.platform_audit_log for select to authenticated
 using (public.is_platform_super_admin());
 
 grant execute on function public.is_platform_super_admin() to authenticated;
+grant execute on function public.is_platform_module_admin(text) to authenticated;
 grant execute on function public.current_platform_user_id() to authenticated;
 grant execute on function public.has_platform_module_access(text) to authenticated;
 
