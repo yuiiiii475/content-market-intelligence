@@ -98,7 +98,7 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $$
   select public.is_platform_super_admin()
     or exists (
       select 1 from public.platform_admins a
@@ -106,7 +106,7 @@ as $
         and a.admin_role = 'module_admin'
         and a.module_code = target_module
     );
-$;
+$$;
 
 create or replace function public.current_platform_user_id()
 returns uuid
