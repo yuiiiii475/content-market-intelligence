@@ -1,6 +1,6 @@
--- Unified platform additive migration bundle, ordered 001-013.
--- IMPORTANT: do not execute as one blind paste. Migration 006 requires a pause for CSV import.
--- Follow README_DEPLOYMENT.md and run on a backed-up Supabase project.
+-- Unified platform migrations 001-013, consolidated for reference.
+-- DO NOT execute as one paste. Follow README_DEPLOYMENT.md.
+-- Migration 006 requires CSV staging import between table creation and INSERT/validation.
 
 -- ===== supabase/migrations/202612290001_platform_identity_and_bc_grants.sql =====
 -- Unified platform identity and B/C access foundation
@@ -455,6 +455,7 @@ commit;
 begin;
 
 revoke all on function public.is_platform_super_admin() from public, anon;
+revoke all on function public.is_platform_module_admin(text) from public, anon;
 revoke all on function public.current_platform_user_id() from public, anon;
 revoke all on function public.has_platform_module_access(text) from public, anon;
 revoke all on function public.claim_platform_identity() from public, anon;
@@ -464,6 +465,7 @@ revoke all on function public.admin_revoke_platform_grant(uuid) from public, ano
 revoke all on function public.admin_list_platform_users() from public, anon;
 
 grant execute on function public.is_platform_super_admin() to authenticated;
+grant execute on function public.is_platform_module_admin(text) to authenticated;
 grant execute on function public.current_platform_user_id() to authenticated;
 grant execute on function public.has_platform_module_access(text) to authenticated;
 grant execute on function public.claim_platform_identity() to authenticated;
