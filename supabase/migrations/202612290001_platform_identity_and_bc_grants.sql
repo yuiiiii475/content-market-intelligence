@@ -38,20 +38,22 @@ create index if not exists platform_module_grants_active_idx
   where revoked_at is null;
 
 create table if not exists public.platform_admins (
-  user_id uuid primary key references auth.users(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
   admin_role text not null default 'super_admin'
     check (admin_role in ('super_admin','module_admin')),
-  module_code text check (module_code in ('B','C') or module_code is null),
+  module_code text not null default '*'
+    check (module_code in ('*','B','C')),
   created_at timestamptz not null default now(),
+  primary key (user_id, admin_role, module_code),
   constraint platform_admin_scope check (
-    (admin_role = 'super_admin' and module_code is null)
-    or (admin_role = 'module_admin' and module_code is not null)
+    (admin_role = 'super_admin' and module_code = '*')
+    or (admin_role = 'module_admin' and module_code in ('B','C'))
   )
 );
 
 -- Seed the existing verified platform owner/admin account.
 insert into public.platform_admins(user_id, admin_role, module_code)
-values ('7b2382f9-2eba-46a5-a52d-d59ef0f7632b'::uuid, 'super_admin', null)
+values ('7b2382f9-2eba-46a5-a52d-d59ef0f7632b'::uuid, 'super_admin', '*')
 on conflict (user_id) do nothing;
 
 create table if not exists public.platform_audit_log (
