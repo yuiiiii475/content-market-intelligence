@@ -13,6 +13,11 @@ frame.addEventListener('load',()=>{
  },250);
  function enhance(){
   if(d.getElementById('researchEnhancementStyle'))return;
+  // The original dashboard declares these as top-level lexical bindings, not window properties.
+  const liveRecords=w.eval('records'),liveShows=w.eval('shows'),liveDates=w.eval('dates'),livePlatforms=w.eval('platforms');
+  if(!Array.isArray(liveRecords)||!Array.isArray(liveShows)||!Array.isArray(liveDates)||!liveDates.length){
+    clearInterval(timer);const msg=d.getElementById('liveDataStatus');if(msg)msg.textContent='国内榜单数据尚未就绪，请刷新页面重试。';return;
+  }
   const style=d.createElement('style');style.id='researchEnhancementStyle';
   style.textContent=`
    body{background:#f5f6fb!important;color:#252b45!important}
@@ -60,8 +65,8 @@ frame.addEventListener('load',()=>{
    const card=major.closest('.card');const controls=d.createElement('div');controls.className='filters';controls.innerHTML='<select id="majorPeriod"><option value="7">最近7天</option><option value="14" selected>最近14天</option><option value="30">最近30天</option><option value="all">全部周期</option></select>';card.insertBefore(controls,major);
   }
   function renderMajorPeriod(){
-   const n=d.getElementById('majorPeriod')?.value||'14',end=w.dates.at(-1),start=n==='all'?w.dates[0]:w.shift(end,1-Number(n)),range=w.records.filter(r=>r.date>=start&&r.date<=end),titles=new Set(range.map(r=>r.title)),counts={};
-   w.shows.filter(s=>titles.has(s.title)).forEach(s=>(s.major||[]).forEach(t=>counts[t]=(counts[t]||0)+1));
+   const n=d.getElementById('majorPeriod')?.value||'14',end=liveDates.at(-1),start=n==='all'?liveDates[0]:w.shift(end,1-Number(n)),range=liveRecords.filter(r=>r.date>=start&&r.date<=end),titles=new Set(range.map(r=>r.title)),counts={};
+   liveShows.filter(s=>titles.has(s.title)).forEach(s=>(s.major||[]).forEach(t=>counts[t]=(counts[t]||0)+1));
    const top=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,12);
    major.innerHTML=top.length?top.map(([name,num])=>'<div class="bar-row"><span class="bar-label">'+w.esc(name)+'</span><div class="barbg"><div class="barfill" style="width:'+num/(top[0][1]||1)*100+'%"></div></div><b>'+num+'部</b></div>').join(''):'<div class="empty">所选周期暂无已分类题材样本</div>';
    const note=d.createElement('div');note.className='hint';note.textContent='统计区间：'+start+' 至 '+end+' · '+titles.size+' 部去重剧集';major.appendChild(note);
@@ -73,9 +78,9 @@ frame.addEventListener('load',()=>{
    const controls=d.createElement('div');controls.className='filters';controls.innerHTML='<select id="keyPeriod"><option value="7">最近7天</option><option value="14" selected>最近14天</option><option value="30">最近30天</option><option value="all">全部周期</option></select>';
    key.parentElement.insertBefore(controls,key);
    function renderKey(){
-    const n=d.getElementById('keyPeriod').value,end=w.dates.at(-1),start=n==='all'?w.dates[0]:w.shift(end,1-Number(n));
-    key.innerHTML='<div class="focus-platforms">'+w.platforms.map(p=>{
-     const map=new Map();w.records.filter(r=>r.platform===p&&r.date>=start&&r.date<=end).forEach(r=>{const prev=map.get(r.title);if(!prev||r.date>prev.date)map.set(r.title,r);});
+    const n=d.getElementById('keyPeriod').value,end=liveDates.at(-1),start=n==='all'?liveDates[0]:w.shift(end,1-Number(n));
+    key.innerHTML='<div class="focus-platforms">'+livePlatforms.map(p=>{
+     const map=new Map();liveRecords.filter(r=>r.platform===p&&r.date>=start&&r.date<=end).forEach(r=>{const prev=map.get(r.title);if(!prev||r.date>prev.date)map.set(r.title,r);});
      const top=[...map.values()].sort((a,b)=>(a.rank||999)-(b.rank||999)).slice(0,5);
      return '<div class="platform-mini"><h3>'+w.esc(p)+'</h3>'+(top.length?'<table class="focus-table">'+top.map((r,i)=>'<tr><td class="rank">'+(i+1)+'</td><td>'+w.esc(r.title)+'<br><small>'+r.date+' · '+w.rankMove(r)+'</small></td><td class="heat">'+w.fmt(r.heat)+'</td></tr>').join('')+'</table>':'<div class="empty">暂无记录</div>')+'</div>';
     }).join('')+'</div>';
