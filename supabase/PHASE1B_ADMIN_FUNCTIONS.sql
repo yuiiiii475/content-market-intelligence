@@ -62,7 +62,7 @@ begin
     ) or public.is_platform_module_admin('C') or public.is_platform_super_admin()
   );
 end;
-$;
+$$;
 
 create or replace function public.admin_register_platform_user(
   p_email text,
