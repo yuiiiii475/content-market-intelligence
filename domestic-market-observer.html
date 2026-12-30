@@ -16,6 +16,9 @@ frame.addEventListener('load',()=>{
   const style=d.createElement('style');style.id='researchEnhancementStyle';
   style.textContent=`
    body{background:#f5f6fb!important;color:#252b45!important}
+   /* Novel library is a separate top-level module in the unified platform. */
+   .nav button[data-view="novels"],#novels{display:none!important}
+
    header{background:linear-gradient(112deg,#37336f,#625bd1 62%,#299d9a)!important;color:#fff!important}
    header p{color:#e7e5ff!important}
    .wrap{max-width:1680px;padding:18px 22px 48px}
