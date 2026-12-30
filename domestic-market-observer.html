@@ -1,13 +1,42 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>国内短剧市场观察</title><style>
 :root{--ink:#292d43;--muted:#747b91;--line:#e7e7f0;--purple:#6258ce;--teal:#168f88;--bg:#f5f5fb}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}header{padding:26px clamp(16px,3vw,42px);background:linear-gradient(112deg,#37336f,#625bd1 62%,#299d9a);color:white}h1{margin:0;font-size:27px}header p{margin:6px 0 0;color:#e8e7ff}.wrap{max-width:1700px;margin:auto;padding:20px clamp(12px,2vw,28px) 60px}.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:19px;margin-bottom:16px;box-shadow:0 7px 24px #37336f0b}.head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}h2{font-size:18px;margin:0;color:#302d5e}.sub{color:var(--muted);font-size:12px;margin-top:4px}.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:16px}.kpi{background:linear-gradient(145deg,#fff,#f2f1ff);border:1px solid #e7e5f5;border-top:3px solid #7167df;border-radius:15px;padding:16px}.kpi:nth-child(2){background:linear-gradient(145deg,#fff,#eaf8f5);border-top-color:#168f88}.kpi:nth-child(3){background:linear-gradient(145deg,#fff,#fff2ed);border-top-color:#e49a73}.kpi label{color:var(--muted);font-size:12px}.kpi strong{display:block;font-size:27px;color:#4d49ba;margin:4px 0}.kpi small{color:var(--muted)}.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}select{border:1px solid #dcd9f2;border-radius:9px;padding:9px 12px;background:white;color:#35315d;font:inherit}.platform-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.platform-card{border:1px solid #e7e6f2;border-radius:14px;padding:14px;min-width:0;background:linear-gradient(160deg,#fff,#fafaff)}.platform-card h3{margin:0 0 10px;color:#5149a6;font-size:15px}.platform-card:nth-child(2) h3{color:#147f79}.platform-card:nth-child(3) h3{color:#b56d44}.item{display:grid;grid-template-columns:27px minmax(0,1fr) auto;gap:9px;align-items:center;padding:10px 0;border-top:1px solid #eeeef5}.no{background:#efedff;color:#5b50c8;border-radius:7px;text-align:center;padding:4px;font-weight:800}.item b{font-size:13px}.item small{display:block;color:#7b8296;font-size:11px;margin-top:3px;line-height:1.65}.value{font-weight:800;color:#536d91;white-space:nowrap}.up{color:#159b76;font-weight:700}.down{color:#d85869;font-weight:700}.flat{color:#8990a2}.bars{display:grid;gap:10px}.bar-row{display:grid;grid-template-columns:120px minmax(80px,1fr) 50px;gap:10px;align-items:center}.track{height:12px;background:#f0eff6;border-radius:99px;overflow:hidden}.fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#655bd6,#36aaa0)}.bar-row:nth-child(3n+2) .fill{background:linear-gradient(90deg,#168f88,#79cbbd)}.bar-row:nth-child(3n) .fill{background:linear-gradient(90deg,#e49a73,#f0c2a8)}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.tags{display:flex;gap:6px;flex-wrap:wrap}.tag{padding:4px 9px;border-radius:99px;background:#eeecff;color:#564bc0;font-size:12px}.table-wrap{overflow:auto}.table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}.table th{background:#efedff;color:#5149a6;padding:10px;text-align:left}.table td{padding:9px 10px;border-top:1px solid #eeeef5}.empty{padding:22px;text-align:center;color:var(--muted);background:#f8f8fc;border-radius:10px}.note{font-size:11px;color:var(--muted);margin-top:10px}@media(max-width:900px){.grid2{grid-template-columns:1fr}.platform-grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.kpis{grid-template-columns:1fr}.bar-row{grid-template-columns:92px minmax(50px,1fr) 40px}}
+</style><style>
+/* Compact, balanced layout: less vertical scrolling and aligned section density */
+.wrap{max-width:1600px;padding-top:16px}
+.panel{padding:16px;margin-bottom:12px;border-radius:14px}
+.head{margin-bottom:8px}
+h2{font-size:16px}
+.sub{font-size:11px}
+.kpis{gap:10px;margin-bottom:12px}
+.kpi{padding:11px 14px}
+.kpi strong{font-size:23px}
+#quickStats .kpi{padding:10px 13px}
+.bars-compact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:26px;row-gap:8px}
+.bar-row{grid-template-columns:100px minmax(50px,1fr) 42px;gap:8px;font-size:12px}
+.track{height:9px}
+.platform-grid{grid-template-columns:1fr;gap:8px}
+.platform-card{padding:10px 12px;border-radius:11px}
+.platform-card h3{font-size:13px;margin-bottom:5px}
+.item{grid-template-columns:22px minmax(0,1fr) auto;gap:7px;padding:6px 0}
+.item b{font-size:12px}
+.item small{font-size:10px;line-height:1.45}
+.no{font-size:11px;padding:3px}
+.value{font-size:12px}
+.grid2{gap:14px}
+.tags{gap:5px}
+.tag{font-size:11px;padding:3px 8px}
+#opportunity .table{font-size:11px}
+#opportunity .table th,#opportunity .table td{padding:7px 8px}
+#insights p{margin:5px 0;font-size:12px}
+.note{font-size:10px;margin-top:6px}
+@media(max-width:1050px){.grid2{grid-template-columns:1fr}.bars-compact{grid-template-columns:1fr}.platform-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.platform-grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body><header><h1>国内短剧市场观察</h1><p>市场趋势 · 榜单监测 · 题材供给 · 创作机会</p></header><main class="wrap">
 <section class="kpis" id="kpis"><div class="kpi"><label>🎬 监测剧集</label><strong>加载中</strong><small>按剧名去重</small></div><div class="kpi"><label>📊 榜单记录</label><strong>加载中</strong><small>平台 × 日期 × 剧名</small></div><div class="kpi"><label>📱 监测平台</label><strong>3</strong><small>红果 / 抖音 / 剧查查</small></div></section>
 <section class="panel"><div class="head"><div><h2>🔥 近期市场热点</h2><div class="sub">统一时间范围，联动近期剧集、持续上榜和一级题材分布</div></div><div class="controls"><select id="period"><option value="7">最近7天</option><option value="14" selected>最近14天</option><option value="30">最近30天</option><option value="all">全部周期</option></select></div></div><div class="kpis" id="quickStats"></div></section>
-<section class="panel"><div class="head"><div><h2>🏷️ 一级题材分布 TOP 12</h2><div class="sub">按所选周期内去重剧集统计；一部剧可有多个一级题材</div></div></div><div id="majorBars" class="bars"></div><div class="note" id="majorNote"></div></section>
-<section class="panel"><div class="head"><div><h2>🔥 近期重点剧集</h2><div class="sub">按平台分别展示近期排名靠前的剧集，排名变化与同平台上一次上榜记录比较</div></div></div><div class="platform-grid" id="recentGrid"></div></section>
-<section class="panel"><div class="head"><div><h2>📌 持续上榜表现</h2><div class="sub">按平台统计周期内上榜天数，识别持续获得曝光的剧集</div></div></div><div class="platform-grid" id="repeatGrid"></div></section>
-<section class="panel"><div class="head"><div><h2>💡 热点速报与创作观察</h2><div class="sub">依据当前周期榜单与自动题材标签生成；样本量不代表平台整体市场份额</div></div></div><div class="grid2"><div><h3>高频剧情卖点</h3><div id="minorTags" class="tags"></div></div><div><h3>创作观察</h3><div id="insights"></div></div></div></section>
-<section class="panel"><div class="head"><div><h2>📈 题材机会观察</h2><div class="sub">结合题材覆盖量和进入平台 TOP5 的剧集表现，辅助发现值得进一步研究的方向</div></div></div><div id="opportunity"></div></section>
+<section class="panel"><div class="head"><div><h2>🏷️ 一级题材分布 TOP 12</h2><div class="sub">按当前周期内去重剧集统计；一部剧可有多个一级题材</div></div></div><div id="majorBars" class="bars bars-compact"></div><div class="note" id="majorNote"></div></section>
+<section class="panel"><div class="grid2"><div><div class="head"><div><h2>🔥 近期重点剧集</h2><div class="sub">各平台近期排名靠前的剧集</div></div></div><div class="platform-grid" id="recentGrid"></div></div><div><div class="head"><div><h2>📌 持续上榜表现</h2><div class="sub">各平台按上榜天数排序，识别稳定曝光作品</div></div></div><div class="platform-grid" id="repeatGrid"></div></div></div></section>
+<section class="panel"><div class="head"><div><h2>💡 热点与创作机会</h2><div class="sub">合并高频剧情卖点、样本观察和题材机会，避免重复占用版面</div></div></div><div class="grid2"><div><h3>高频剧情卖点</h3><div id="minorTags" class="tags"></div><div style="margin-top:18px"><h3>创作观察</h3><div id="insights"></div></div></div><div><h3>📈 题材机会观察</h3><div id="opportunity"></div></div></div></section>
 <div class="note" id="status">正在读取最新飞书榜单数据…</div></main>
 <script>function classifyLiveShow(show){
   const title=String(show.title||'');
