@@ -57,6 +57,17 @@ frame.addEventListener('load',()=>{
   `;
   d.head.appendChild(style);
   const title=d.querySelector('title');if(title)title.textContent='国内短剧市场观察';
+  // Remove novel-only IP analysis modules from the domestic dashboard DOM itself.
+  ['ipmatch','adaptation','novels'].forEach(id=>{
+    const section=d.getElementById(id);
+    if(section)section.remove();
+    const button=d.querySelector('.nav button[data-view="'+id+'"]');
+    if(button)button.remove();
+  });
+  // Also remove any nested navigation labels if legacy markup differs.
+  d.querySelectorAll('.nav button').forEach(button=>{
+    if(/IP题材匹配|IP改编潜力|小说资源库/.test(button.textContent))button.remove();
+  });
   const h=d.querySelector('header h1');if(h)h.textContent='国内短剧市场观察';
   // Remove low-value KPI cards only; preserve the rest of the dashboard modules and their navigation.
   const k=d.getElementById('kpis');if(k)[...k.children].forEach(el=>{if(/统计日期|一级题材方向/.test(el.textContent))el.remove();});
