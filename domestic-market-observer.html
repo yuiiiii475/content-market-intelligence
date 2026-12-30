@@ -1,107 +1,130 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>国内短剧市场观察</title><style>html,body{margin:0;background:#f5f6fb}#dash{display:block;width:100%;height:calc(100vh - 2px);min-height:1000px;border:0;background:#f5f6fb}</style></head><body><iframe id="dash" src="index.html?layout=full-research"></iframe><script>
-const frame=document.getElementById('dash');
-frame.addEventListener('load',()=>{
- const d=frame.contentDocument,w=frame.contentWindow;if(!d)return;
- let attempts=0;const timer=setInterval(()=>{
-  attempts++;
-  const status=d.getElementById('liveDataStatus');
-  if(!status||!status.textContent.includes('实时榜单已加载')){
-   if(attempts>100)clearInterval(timer);
-   return;
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>国内短剧市场观察</title><style>
+:root{--bg:#f5f6fb;--ink:#252b45;--muted:#747b96;--line:#e6e8f2;--purple:#6258ce;--teal:#168f88;--orange:#df956f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+header{padding:22px clamp(14px,3vw,40px);background:linear-gradient(112deg,#37336f,#625bd1 62%,#299d9a);color:#fff}h1{margin:0;font-size:25px}header p{margin:5px 0 0;color:#e7e5ff}
+main{max-width:1600px;margin:auto;padding:16px clamp(12px,2vw,26px) 50px}
+nav{display:flex;gap:7px;flex-wrap:wrap;background:#ffffffed;padding:9px;border:1px solid var(--line);border-radius:14px;position:sticky;top:0;z-index:10;backdrop-filter:blur(10px);margin-bottom:14px}
+nav button,.btn{border:1px solid var(--line);background:#fff;color:#4e5470;border-radius:999px;padding:8px 13px;font:inherit;cursor:pointer}nav button.active,.btn.primary{background:var(--purple);border-color:var(--purple);color:#fff}
+.view{display:none}.view.active{display:block}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:13px;box-shadow:0 5px 18px #30345b0a}
+.head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}h2{font-size:17px;color:#302d5e;margin:0}h3{font-size:14px;margin:0 0 8px;color:#5149a6}.hint{font-size:11px;color:var(--muted);margin:5px 0 9px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:9px 0}input,select{border:1px solid #dcdfee;border-radius:9px;padding:8px 10px;background:white;color:#353a55;font:inherit}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:13px}.metric{border:1px solid #e7e5f5;border-top:3px solid #7167df;background:linear-gradient(145deg,#fff,#f3f1ff);border-radius:12px;padding:12px}.metric:nth-child(2){border-top-color:var(--teal);background:linear-gradient(145deg,#fff,#eff9f6)}.metric:nth-child(3){border-top-color:var(--orange);background:linear-gradient(145deg,#fff,#fff5ef)}.metric small{color:var(--muted)}.metric b{display:block;font-size:23px;color:#5149b7}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.platform{border:1px solid var(--line);border-radius:12px;padding:11px;min-width:0}.platform h3{margin-bottom:6px}.item{display:grid;grid-template-columns:23px minmax(0,1fr) auto;gap:7px;padding:7px 0;border-top:1px solid #eff0f5;align-items:start}.rank{background:#efedff;color:#5b50c8;border-radius:6px;text-align:center;font-weight:800;padding:3px}.item small{display:block;font-size:10px;color:var(--muted);line-height:1.5;margin-top:2px}.value{font-weight:800;color:#526e91;white-space:nowrap}
+.up{color:#159b76}.down{color:#d85869}.flat{color:#8990a2}.tag{display:inline-block;background:#efedff;color:#574db9;border-radius:99px;padding:3px 8px;font-size:11px;margin:2px}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:8px 22px}.bar{display:grid;grid-template-columns:105px 1fr 40px;gap:8px;align-items:center;font-size:12px}.track{height:9px;border-radius:99px;background:#f0eff6;overflow:hidden}.fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#655bd6,#36aaa0)}
+.tablewrap{overflow:auto}.data{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}.data th{background:#efedff;color:#5149a6;text-align:left;padding:9px}.data td{padding:8px 9px;border-bottom:1px solid #eff0f5}.empty{background:#f8f8fc;color:var(--muted);text-align:center;padding:20px;border-radius:10px}.status{font-size:11px;color:var(--muted);padding:5px 2px}
+@media(max-width:850px){.grid2,.grid3{grid-template-columns:1fr}.bars{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}nav{position:static}}
+</style></head><body><header><h1>国内短剧市场观察</h1><p>市场趋势 · 榜单监测 · 题材供给 · 创作机会</p></header><main>
+<nav><button class="active" data-tab="overview">市场总览</button><button data-tab="daily">每日榜单</button><button data-tab="trends">题材趋势</button><button data-tab="opportunity">市场机会</button><button data-tab="library">剧集检索库</button></nav>
+<section id="overview" class="view active"><div class="kpis" id="kpis"></div><div class="panel"><div class="head"><div><h2>🔥 市场风向速报</h2><div class="hint">同一周期筛选联动题材、重点剧集和持续上榜表现</div></div><select id="period"><option value="7">最近7天</option><option value="14" selected>最近14天</option><option value="30">最近30天</option><option value="all">全部周期</option></select></div><div id="brief" class="kpis"></div></div>
+<div class="panel"><div class="head"><h2>🏷️ 一级题材分布 TOP 12</h2></div><div id="major" class="bars"></div><div id="majorNote" class="hint"></div></div>
+<div class="panel"><div class="grid2"><div><h2>🔥 近期重点剧集</h2><div class="hint">按平台分别展示，每个平台最多5部</div><div id="recent" class="grid3"></div></div><div><h2>📌 持续上榜表现</h2><div class="hint">按平台统计上榜天数，识别持续获得曝光的剧集</div><div id="repeat" class="grid3"></div></div></div></div>
+<div class="panel"><h2>💡 热点与创作观察</h2><div class="grid2" style="margin-top:10px"><div><h3>高频剧情卖点</h3><div id="minorTags"></div></div><div><h3>创作观察</h3><div id="insights"></div></div></div></div>
+<div class="panel"><h2>📈 题材机会观察</h2><div id="opp"></div></div></section>
+<section id="daily" class="view"><div class="panel"><h2>每日榜单复盘</h2><div class="filters"><select id="dailyPlatform"></select><select id="dailyDate"></select><input id="dailySearch" placeholder="搜索剧名或标签"></div><div id="dailyKpis" class="kpis"></div><div id="dailyTable"></div></div></section>
+<section id="trends" class="view"><div class="panel"><h2>题材趋势</h2><div class="filters"><select id="trendPlatform"></select><select id="trendLevel"><option value="major">一级题材</option><option value="minor">二级剧情卖点</option></select><select id="trendPeriod"><option value="7">最近7天</option><option value="14">最近14天</option><option value="30" selected>最近30天</option><option value="all">全部周期</option></select></div><div id="trendTags" class="bars"></div><div id="trendNote" class="hint"></div><div style="margin-top:15px"><h3>高频题材组合</h3><div id="combos" class="tags"></div></div></div></section>
+<section id="opportunity" class="view"><div class="panel"><h2>市场机会观察</h2><div class="filters"><select id="oppPlatform"></select><select id="oppPeriod"><option value="7">最近7天</option><option value="14">最近14天</option><option value="30" selected>最近30天</option><option value="all">全部周期</option></select></div><div id="oppTable"></div></div></section>
+<section id="library" class="view"><div class="panel"><h2>剧集分类检索库</h2><div class="filters"><input id="libSearch" placeholder="搜索剧名、题材或剧情卖点"><select id="libPlatform"></select><select id="libMajor"></select><select id="libMinor"></select></div><div id="libCount" class="hint"></div><div id="libTable"></div></div></section>
+<div class="status" id="status">正在加载最新榜单数据…</div></main>
+<script>function classifyLiveShow(show){
+  const title=String(show.title||'');
+  const intro=String(show.intro||'');
+  const tags=(show.rawTags||[]).map(x=>String(x).trim()).filter(Boolean);
+  const corpus=[title,intro,...tags].join(' ');
+  const majorRules={
+    '都市豪门':['豪门','总裁','董事长','千亿','集团继承人','继承人','商界新贵','霸总','总裁夫人','陆太太','豪门总裁'],
+    '都市爱情':['都市爱情','爱情','先婚后爱','闪婚','追妻','宠妻','甜宠','日久生情','双向奔赴','契约恋爱','婚恋','假扮情侣','相亲成婚','婚后'],
+    '家庭伦理':['家庭伦理','家庭温情','家庭','婆媳','亲情','亲子','后妈','继母','婆家','岳父','岳母','父母','女儿','儿子','家庭纠纷','重男轻女','家人','邻里互助'],
+    '商战职场':['商战','职场','公司','企业','职员','总监','创业','经营奋斗','经营','资金','审计','办公室','流水线','员工','银行','上市','商业'],
+    '年代生活':['年代','七零','八零','五零','六零','九零','知青','大队','上世纪','改革开放','1970','1980','年代爱情','年代亲情','民国'],
+    '乡村生活':['乡村','农村','种田','赶山','猎户','下乡','山村','村里','村民','农女','田地','乡下','山林','打猎','农田'],
+    '古装言情':['古风爱情','古装爱情','宫廷爱情','古装言情','王妃','王府','赐婚','婚约','太子妃','侯夫人'],
+    '古装权谋':['古装','朝堂','权谋','皇子','太子','状元','皇帝','皇太子','宫廷','古代','国师','辅政','登基','靖王','大靖','魏国','大唐','宫中','侯爷'],
+    '玄幻仙侠':['玄幻仙侠','仙侠','修仙','仙尊','灵根','宗门','法宝','灵兽','御兽','仙术','上界','修为','剑诀','仙道','秘境','道心','灵气','仙界','妖兽','仙途','修真','飞升'],
+    '奇幻脑洞':['奇幻脑洞','奇幻','都市玄幻','异能','系统','副本','诡异','怪谈','玄学','神怪','时空穿梭','超能力','觉醒','空间','穿越','奇遇','预言家','机甲','脑洞','游戏降临','传承觉醒'],
+    '悬疑推理':['悬疑','刑侦','警匪','疑案','破案','探案','失踪','伪人','真相','谜团','调查','卧底','犯罪','公安','警方','案件','反转','秘密'],
+    '末世科幻':['末世','废土','灾难','方舟','能源危机','污染体','尸潮','能量块','末日','打捞器','弹药'],
+    '校园青春':['校园','青春','学校','学生','大学','高考','名校','学院','书院','同学','校园成长'],
+    '军旅战神':['军旅','战神','兵王','保镖','部队','军人','军方','军营','特种兵','军区','督军','军阀','抗战谍战'],
+    '动作冒险':['冒险','比武','武夫','练剑','打斗','武功','猎兽','江湖','闯荡','闯关','战斗','秘境历练'],
+    '体育竞技':['体育','竞技','比赛','赛事','冠军','球赛','足球','篮球','运动员','赛场'],
+    '社会现实':['社会现实','法制','法律','维权','劳动','人性寓言','邻里','社区','市井','纠纷','安检','停车场','快递','物业','救援','正义','道德','非遗传承'],
+    '都市生活':['都市生活','都市日常','都市','现代','日常','城市','生活日常','娱乐圈','制作人','舞台','社区生活']
+  };
+  const minorRules={
+    '离婚复仇':['离婚','前夫','前妻','离婚复仇','离婚协议'], '重生复仇':['重生','重活一世','重生复仇'],
+    '逆袭翻身':['逆袭','翻身','翻盘','逆风翻盘','逆风而上','出人头地'], '打脸虐渣':['打脸','虐渣','反杀','报复','复仇','反击','清算'],
+    '隐藏身份':['隐藏身份','身份曝光','身份揭开','隐姓埋名','伪装身份','假扮','冒充','隐藏大佬'], '马甲掉落':['马甲','真实身份','身份揭晓'],
+    '真假千金':['真假千金','真千金','假千金'], '先婚后爱':['先婚后爱','闪婚','契约婚姻','契约恋爱','婚后','相亲成婚'],
+    '追妻火葬场':['追妻','后悔求复合','挽回','跪求'], '破镜重圆':['破镜重圆','复合','重归于好'], '替嫁':['替嫁','代嫁','顶替姐姐嫁','替身嫁'],
+    '萌宝助攻':['萌宝','萌崽','萌娃','孩子撮合','小萌妻','带娃','带着孩子'], '婆媳矛盾':['婆媳','婆家','婆婆','妯娌'],
+    '亲情救赎':['亲情','救赎','亲人','家人团聚','寻亲','团圆'], '女性成长':['女性成长','大女主','女强','女性独立','自我成长','独立自强'],
+    '事业逆袭':['事业','创业','自立门户','事业有成','经营'], '战神归来':['战神归来','兵王归来'], '神豪':['神豪','首富','千亿','万亿','巨富'],
+    '扮猪吃虎':['扮猪吃虎','隐藏实力','深藏不露','不显山不露水'], '系统升级':['系统','升级流','金手指','觉醒系统'],
+    '空间异能':['空间','储物空间','异能'], '修仙升级':['修仙','升级流','修为','灵根','仙尊'], '御兽':['御兽','灵兽','萌兽','猎兽'],
+    '法宝机缘':['法宝','神器','神葫芦','聚宝盆','机缘'], '降妖除魔':['降妖','除魔','妖魔','玄学法师'],
+    '副本闯关':['副本','闯关','游戏降临','通关'], '游戏降临':['游戏降临','诡异游戏','恐怖游戏'],
+    '末世求生':['末世','末日','尸潮','灾难'], '囤货生存':['囤货','囤物资','囤满空间'],
+    '探案破案':['探案','破案','刑侦','疑案'], '身份谜团':['身世','身份谜团','秘密身份'], '集体失踪':['集体失踪','失踪'],
+    '都市怪谈':['怪谈','伪人','诡异'], '职场逆袭':['职场','公司','职场逆袭','员工','总监'], '年代创业':['年代','创业','知青'],
+    '种田致富':['种田','赶山','打猎','山货'], '团宠':['团宠','宠在掌心','全家宠'], '甜宠':['甜宠','高糖甜蜜','宠妻','宠夫'],
+    '日久生情':['日久生情','朝夕相处','相处间'], '双向奔赴':['双向奔赴','彼此扶持','相互守护'], '权谋争斗':['权谋','朝堂','宫廷谋略','争斗'],
+    '征战守城':['征战','守城','抗金','守护城池'], '直播反转':['直播','网暴','网络暴力'], '救援行动':['救援','救护车','救灾','转运','抢运'],
+    '校园成长':['校园','高考','名校','学院','学生'], '穿越设定':['穿越','穿成','时空穿梭'], '异能设定':['异能','觉醒能力','特殊能力'],
+    '热血燃向':['热血','战斗','闯荡','比武'], '轻松搞笑':['搞笑','轻松','欢乐','爆笑'], '治愈温情':['治愈','温情','暖心','邻里互助','全家福','善良']
+  };
+  const scoreRules=(rules)=>Object.entries(rules).map(([label,words])=>{
+    let score=0,hits=[];
+    words.forEach(w=>{if(tags.includes(w)){score+=5;hits.push(w)}else if(title.includes(w)){score+=4;hits.push(w)}else if(intro.includes(w)){score+=2;hits.push(w)}});
+    return {label,score,hits};
+  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+  let ranked=scoreRules(majorRules);
+  // Avoid broad categories overriding a more specific, directly evidenced genre.
+  if(ranked.some(x=>['都市豪门','都市爱情','商战职场','校园青春','年代生活','乡村生活','古装言情','古装权谋','玄幻仙侠','奇幻脑洞','悬疑推理','末世科幻','军旅战神','体育竞技'].includes(x.label))){
+    ranked=ranked.filter(x=>x.label!=='都市生活'||x.score>=6);
   }
-  clearInterval(timer);enhance();
- },250);
- function enhance(){
-  if(d.getElementById('researchEnhancementStyle'))return;
-  // The original dashboard declares these as top-level lexical bindings, not window properties.
-  const liveRecords=w.eval('records'),liveShows=w.eval('shows'),liveDates=w.eval('dates'),livePlatforms=w.eval('platforms');
-  if(!Array.isArray(liveRecords)||!Array.isArray(liveShows)||!Array.isArray(liveDates)||!liveDates.length){
-    clearInterval(timer);const msg=d.getElementById('liveDataStatus');if(msg)msg.textContent='国内榜单数据尚未就绪，请刷新页面重试。';return;
+  if(ranked.some(x=>x.label==='玄幻仙侠')) ranked=ranked.filter(x=>x.label!=='奇幻脑洞'||x.score>=8);
+  if(ranked.some(x=>x.label==='大男主'||tags.includes('大男主')||tags.includes('男频'))) ranked=ranked.filter(x=>x.label!=='都市爱情'||x.score>=9);
+  const major=[];
+  if(ranked.length&&ranked[0].score>=4){
+    major.push(ranked[0].label);
+    for(const x of ranked.slice(1)) if(x.score>=6&&x.score>=ranked[0].score*.58&&major.length<3&&x.label!=='都市生活') major.push(x.label);
   }
-  const style=d.createElement('style');style.id='researchEnhancementStyle';
-  style.textContent=`
-   body{background:#f5f6fb!important;color:#252b45!important}
-   /* Novel library is a separate top-level module in the unified platform. */
-   .nav button[data-view="novels"],#novels{display:none!important}
+  const minor=scoreRules(minorRules).filter(x=>x.score>=3).slice(0,6).map(x=>x.label);
+  const compact=corpus.replace(/\s/g,'');
+  let aud='通用';
+  if(tags.some(x=>['大男主','男频'].includes(x))||title.includes('男频')) aud='男频';
+  else if(tags.some(x=>['大女主','女频','女强','直爽女主','女性成长'].includes(x))||title.includes('女频')) aud='女频';
+  else if((tags.some(x=>['都市爱情','古风爱情','先婚后爱','甜宠','宠妻','高糖甜蜜'].includes(x))||major.includes('古装言情')||major.includes('都市爱情'))&&!compact.includes('大男主')) aud='女频';
+  const confidence=!major.length?'待人工复核':(ranked[0].score>=8?'高':'中');
+  return {aud,major,minor,confidence,basis:major.length?`${major.join(' / ')}（依据：${ranked[0].hits.slice(0,4).join('、')}）`:'自动规则未找到足够明确的题材证据'};
+}
 
-   header{background:linear-gradient(112deg,#37336f,#625bd1 62%,#299d9a)!important;color:#fff!important}
-   header p{color:#e7e5ff!important}
-   .wrap{max-width:1680px;padding:18px 22px 48px}
-   .nav{position:sticky;top:0;z-index:20;background:#ffffffed;padding:10px;border:1px solid #e6e8f2;border-radius:14px;backdrop-filter:blur(12px)}
-   .nav button{border-radius:999px;padding:9px 15px}
-   .nav button.active{background:#6258ce!important;color:#fff!important;border-color:#6258ce!important;box-shadow:0 4px 12px #6258ce30}
-   /* Domestic market scope: IP-to-novel tools live in the independent Novel module. */
-   .nav button[data-view="novels"],.nav button[data-view="ipmatch"],.nav button[data-view="adaptation"],
-   #novels,#ipmatch,#adaptation{display:none!important}
-
-   .card{border-radius:15px;box-shadow:0 5px 20px #30345b0b;border-color:#e7e8f1}
-   .kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-   .kpis>.card{border-top:3px solid #7167df;background:linear-gradient(145deg,#fff,#f4f2ff)}
-   .kpis>.card:nth-child(2){border-top-color:#168f88;background:linear-gradient(145deg,#fff,#eff9f6)}
-   .kpis>.card:nth-child(3){border-top-color:#e49a73;background:linear-gradient(145deg,#fff,#fff5ef)}
-   .k-value{color:#5149b7}
-   .grid2,.grid3{gap:14px}.title{color:#302d5e}
-   .tag{border-radius:999px;background:#efedff;color:#574db9}.tag2{background:#eaf7f3;color:#237b6c}
-   .creative-card{border-radius:14px;box-shadow:0 4px 16px #30345b0a}
-   .platform-mini{border:1px solid #e6e8f2;border-radius:12px;padding:12px;background:#fff}
-   .platform-mini h3{font-size:13px;color:#5149a6;margin:0 0 8px}
-   .focus-platforms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-   .focus-table{width:100%;border-collapse:collapse;font-size:12px}
-   .focus-table td{padding:7px 5px;border-top:1px solid #eeeef5;vertical-align:top}
-   .focus-table .rank{color:#6258ce;font-weight:800;width:24px}
-   .focus-table .heat{font-weight:800;color:#526e91;white-space:nowrap}
-   #unclassifiedHint,#unclassifiedShows{display:none!important}
-   #trends .title:has(+ #unclassifiedHint){display:none!important}
-   @media(max-width:900px){.focus-platforms{grid-template-columns:1fr}.grid2,.grid3{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
-   @media(max-width:700px){.wrap{padding:12px}.nav{position:static}.kpis{grid-template-columns:1fr}}
-  `;
-  d.head.appendChild(style);
-  const title=d.querySelector('title');if(title)title.textContent='国内短剧市场观察';
-  // Remove novel-only IP analysis modules from the domestic dashboard DOM itself.
-  ['ipmatch','adaptation','novels'].forEach(id=>{
-    const section=d.getElementById(id);
-    if(section)section.remove();
-    const button=d.querySelector('.nav button[data-view="'+id+'"]');
-    if(button)button.remove();
-  });
-  // Also remove any nested navigation labels if legacy markup differs.
-  d.querySelectorAll('.nav button').forEach(button=>{
-    if(/IP题材匹配|IP改编潜力|小说资源库/.test(button.textContent))button.remove();
-  });
-  const h=d.querySelector('header h1');if(h)h.textContent='国内短剧市场观察';
-  // Remove low-value KPI cards only; preserve the rest of the dashboard modules and their navigation.
-  const k=d.getElementById('kpis');if(k)[...k.children].forEach(el=>{if(/统计日期|一级题材方向/.test(el.textContent))el.remove();});
-  // Remove the manual-review list from the visible interface. Automatic tags remain in all analytical modules.
-  const rt=[...d.querySelectorAll('#trends .title')].find(x=>x.textContent.includes('标签待复核剧集'));
-  if(rt){rt.style.display='none';const hint=d.getElementById('unclassifiedHint'),table=d.getElementById('unclassifiedShows');if(hint)hint.style.display='none';if(table)table.style.display='none';}
-  // Add a time filter to the existing primary-topic distribution.
-  const major=d.getElementById('majorBars');
-  if(major&&!d.getElementById('majorPeriod')){
-   const card=major.closest('.card');const controls=d.createElement('div');controls.className='filters';controls.innerHTML='<select id="majorPeriod"><option value="7">最近7天</option><option value="14" selected>最近14天</option><option value="30">最近30天</option><option value="all">全部周期</option></select>';card.insertBefore(controls,major);
-  }
-  function renderMajorPeriod(){
-   const n=d.getElementById('majorPeriod')?.value||'14',end=liveDates.at(-1),start=n==='all'?liveDates[0]:w.shift(end,1-Number(n)),range=liveRecords.filter(r=>r.date>=start&&r.date<=end),titles=new Set(range.map(r=>r.title)),counts={};
-   liveShows.filter(s=>titles.has(s.title)).forEach(s=>(s.major||[]).forEach(t=>counts[t]=(counts[t]||0)+1));
-   const top=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,12);
-   major.innerHTML=top.length?top.map(([name,num])=>'<div class="bar-row"><span class="bar-label">'+w.esc(name)+'</span><div class="barbg"><div class="barfill" style="width:'+num/(top[0][1]||1)*100+'%"></div></div><b>'+num+'部</b></div>').join(''):'<div class="empty">所选周期暂无已分类题材样本</div>';
-   const note=d.createElement('div');note.className='hint';note.textContent='统计区间：'+start+' 至 '+end+' · '+titles.size+' 部去重剧集';major.appendChild(note);
-  }
-  d.getElementById('majorPeriod')?.addEventListener('change',renderMajorPeriod);renderMajorPeriod();
-  // Replace the formerly empty focus placeholder with a compact platform-by-platform table.
-  const key=d.getElementById('keyTable');
-  if(key){
-   const controls=d.createElement('div');controls.className='filters';controls.innerHTML='<select id="keyPeriod"><option value="7">最近7天</option><option value="14" selected>最近14天</option><option value="30">最近30天</option><option value="all">全部周期</option></select>';
-   key.parentElement.insertBefore(controls,key);
-   function renderKey(){
-    const n=d.getElementById('keyPeriod').value,end=liveDates.at(-1),start=n==='all'?liveDates[0]:w.shift(end,1-Number(n));
-    key.innerHTML='<div class="focus-platforms">'+livePlatforms.map(p=>{
-     const map=new Map();liveRecords.filter(r=>r.platform===p&&r.date>=start&&r.date<=end).forEach(r=>{const prev=map.get(r.title);if(!prev||r.date>prev.date)map.set(r.title,r);});
-     const top=[...map.values()].sort((a,b)=>(a.rank||999)-(b.rank||999)).slice(0,5);
-     return '<div class="platform-mini"><h3>'+w.esc(p)+'</h3>'+(top.length?'<table class="focus-table">'+top.map((r,i)=>'<tr><td class="rank">'+(i+1)+'</td><td>'+w.esc(r.title)+'<br><small>'+r.date+' · '+w.rankMove(r)+' · '+w.heatMove(r)+'</small></td><td class="heat">'+w.fmt(r.heat)+'</td></tr>').join('')+'</table>':'<div class="empty">暂无记录</div>')+'</div>';
-    }).join('')+'</div>';
-   }
-   d.getElementById('keyPeriod').addEventListener('change',renderKey);renderKey();
-  }
- }
-});
+const $=id=>document.getElementById(id),fmt=n=>n==null||!Number.isFinite(Number(n))?'—':Number(n).toLocaleString('zh-CN',{maximumFractionDigits:1}),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let R=[],S=[],D=[],P=[];
+function build(payload){const split=v=>Array.isArray(v)?v.map(String):String(v??'').split(/[，,、;；|\n]+/).map(x=>x.trim()).filter(Boolean),rows=payload.records.filter(x=>x.title&&x.date&&x.platform).sort((a,b)=>a.date.localeCompare(b.date)||a.platform.localeCompare(b.platform)||Number(a.rank||9999)-Number(b.rank||9999)),prev=new Map();
+R=rows.map(x=>{const key=x.platform+'|'+x.title,o=prev.get(key),heat=x.heat==null||x.heat===''?null:Number(x.heat),rank=Number(x.rank),r={date:x.date,platform:x.platform,title:x.title,rank:Number.isFinite(rank)?rank:null,heat:Number.isFinite(heat)?heat:null,tags:split(x.tags),intro:x.intro||'',url:x.url||''};r.rankDelta=o&&o.rank!=null&&r.rank!=null?o.rank-r.rank:null;r.heatDelta=o&&o.heat!=null&&r.heat!=null?r.heat-o.heat:null;prev.set(key,{rank:r.rank,heat:r.heat});return r;});
+const groups=new Map();R.forEach(r=>{if(!groups.has(r.title))groups.set(r.title,[]);groups.get(r.title).push(r)});S=[...groups].map(([title,history])=>{const tags=[...new Set(history.flatMap(x=>x.tags))],intro=history.slice().reverse().find(x=>x.intro)?.intro||'',g=classifyLiveShow({title,intro,rawTags:tags});return{title,history,major:g.major,minor:g.minor,aud:g.aud}});D=[...new Set(R.map(x=>x.date))].sort();P=payload.platforms||[...new Set(R.map(x=>x.platform))];}
+function start(n){if(n==='all')return D[0];const x=new Date(D.at(-1)+'T00:00:00Z');x.setUTCDate(x.getUTCDate()-Number(n)+1);return x.toISOString().slice(0,10)}
+function scope(n,p='全部'){const st=start(n),en=D.at(-1),rows=R.filter(x=>x.date>=st&&x.date<=en&&(p==='全部'||x.platform===p));return{st,en,rows,titles:new Set(rows.map(x=>x.title)),shows:S.filter(x=>rows.some(r=>r.title===x.title))};}
+function deltaRank(r){return r.rankDelta==null?'<span class="flat">暂无前次</span>':r.rankDelta>0?'<span class="up">↑'+r.rankDelta+'</span>':r.rankDelta<0?'<span class="down">↓'+Math.abs(r.rankDelta)+'</span>':'持平'}
+function deltaHeat(r){return r.heatDelta==null?'<span class="flat">暂无前次</span>':r.heatDelta>0?'<span class="up">↑'+fmt(r.heatDelta)+'</span>':r.heatDelta<0?'<span class="down">↓'+fmt(Math.abs(r.heatDelta))+'</span>':'持平'}
+function platformCards(container,fn){$(container).innerHTML=P.map(p=>'<div class="platform"><h3>'+esc(p)+'</h3>'+fn(p)+'</div>').join('')}
+function renderOverview(){const d=scope($('period').value);$('kpis').innerHTML=[['🎬 监测剧集',S.length],['📊 榜单记录',R.length],['📱 监测平台',P.length]].map(x=>'<div class="metric"><small>'+x[0]+'</small><b>'+fmt(x[1])+'</b></div>').join('');
+const up=d.rows.filter(x=>x.rankDelta>0).length,top=d.rows.filter(x=>x.rank===1).length;$('brief').innerHTML=[['📚 区间剧集',d.titles.size],['🏆 榜首记录',top],['⬆️ 排名上升',up]].map(x=>'<div class="metric"><small>'+x[0]+'</small><b>'+fmt(x[1])+'</b></div>').join('');
+const counts={};d.shows.forEach(s=>s.major.forEach(t=>counts[t]=(counts[t]||0)+1));const a=Object.entries(counts).sort((x,y)=>y[1]-x[1]).slice(0,12),mx=a[0]?.[1]||1;$('major').innerHTML=a.length?a.map(([t,n])=>'<div class="bar"><span>'+esc(t)+'</span><div class="track"><div class="fill" style="width:'+n/mx*100+'%"></div></div><b>'+n+'</b></div>').join(''):'<div class="empty">当前周期暂无题材标签样本</div>';$('majorNote').textContent=d.st+' 至 '+d.en+' · '+d.titles.size+' 部去重剧集';
+platformCards('recent',p=>{const m=new Map();d.rows.filter(x=>x.platform===p).forEach(x=>{const o=m.get(x.title);if(!o||x.date>o.date)m.set(x.title,x)});return [...m.values()].sort((a,b)=>(a.rank||999)-(b.rank||999)).slice(0,5).map((x,i)=>'<div class="item"><span class="rank">'+(i+1)+'</span><div><b>'+esc(x.title)+'</b><small>'+x.date+' · 排名 '+fmt(x.rank)+' '+deltaRank(x)+' · 热度 '+deltaHeat(x)+'</small></div><span class="value">'+fmt(x.heat)+'</span></div>').join('')||'<div class="empty">该周期暂无记录</div>'});
+platformCards('repeat',p=>{const m=new Map();d.rows.filter(x=>x.platform===p).forEach(x=>{const o=m.get(x.title)||{days:new Set(),last:x.date};o.days.add(x.date);if(x.date>o.last)o.last=x.date;m.set(x.title,o)});return [...m].map(([title,v])=>({title,days:v.days.size,last:v.last})).sort((a,b)=>b.days-a.days||b.last.localeCompare(a.last)).slice(0,5).map((x,i)=>'<div class="item"><span class="rank">'+(i+1)+'</span><div><b>'+esc(x.title)+'</b><small>最近上榜 '+x.last+'</small></div><span class="value">'+x.days+'天</span></div>').join('')||'<div class="empty">该周期暂无记录</div>'});
+const minors={};d.shows.forEach(s=>s.minor.forEach(t=>minors[t]=(minors[t]||0)+1));$('minorTags').innerHTML=Object.entries(minors).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([t,n])=>'<span class="tag">'+esc(t)+' · '+n+'</span>').join('')||'<div class="empty">暂无二级卖点样本</div>';
+$('insights').innerHTML='<p>当前周期覆盖 <b>'+d.titles.size+'</b> 部剧集。'+(a.length?'高频题材集中在 <b>'+a.slice(0,3).map(x=>esc(x[0])).join('、')+'</b>。':'暂无足够题材样本。')+'</p><p class="hint">以上反映当前榜单样本，不代表平台整体市场份额。建议结合头部作品拆解冲突、人物关系和剧情卖点。</p>';
+const t5=new Set(d.rows.filter(x=>x.rank!=null&&x.rank<=5).map(x=>x.title));const opp=a.map(([tag,n])=>({tag,n,top5:d.shows.filter(s=>s.major.includes(tag)&&t5.has(s.title)).length}));$('opp').innerHTML=opp.length?'<table class="data"><thead><tr><th>一级题材</th><th>覆盖剧集</th><th>进入平台TOP5</th><th>观察</th></tr></thead><tbody>'+opp.map(x=>'<tr><td>'+esc(x.tag)+'</td><td>'+x.n+'</td><td>'+x.top5+'</td><td>'+(x.top5?'有头部样本，值得拆解':'暂未观察到TOP5样本')+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">当前周期暂无题材样本</div>';}
+function renderDaily(){const p=$('dailyPlatform').value,date=$('dailyDate').value,q=$('dailySearch').value.trim().toLowerCase(),rows=R.filter(x=>x.platform===p&&x.date===date&&(!q||(x.title+' '+x.tags.join(' ')).toLowerCase().includes(q))).sort((a,b)=>(a.rank||999)-(b.rank||999));$('dailyKpis').innerHTML=[['榜单记录',rows.length],['有热度记录',rows.filter(x=>x.heat!=null).length],['排名变化可比',rows.filter(x=>x.rankDelta!=null).length]].map(x=>'<div class="metric"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('');$('dailyTable').innerHTML=rows.length?'<div class="tablewrap"><table class="data"><thead><tr><th>排名</th><th>剧名</th><th>热度（万）</th><th>排名变化</th><th>热度变化</th><th>一级题材</th><th>二级卖点</th></tr></thead><tbody>'+rows.map(r=>{const s=S.find(x=>x.title===r.title);return '<tr><td>'+fmt(r.rank)+'</td><td>'+esc(r.title)+'</td><td>'+fmt(r.heat)+'</td><td>'+deltaRank(r)+'</td><td>'+deltaHeat(r)+'</td><td>'+(s?.major||[]).map(x=>'<span class="tag">'+esc(x)+'</span>').join('')+'</td><td>'+(s?.minor||[]).map(x=>'<span class="tag">'+esc(x)+'</span>').join('')+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">所选平台和日期暂无记录</div>';}
+function renderTrends(){const n=$('trendPeriod').value,p=$('trendPlatform').value,level=$('trendLevel').value,d=scope(n,p),cnt={};d.shows.forEach(s=>(s[level]||[]).forEach(t=>cnt[t]=(cnt[t]||0)+1));const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,24),mx=top[0]?.[1]||1;$('trendTags').innerHTML=top.length?top.map(([t,v])=>'<div class="bar"><span>'+esc(t)+'</span><div class="track"><div class="fill" style="width:'+v/mx*100+'%"></div></div><b>'+v+'</b></div>').join(''):'<div class="empty">该周期暂无标签样本</div>';$('trendNote').textContent=d.st+' 至 '+d.en+' · '+d.titles.size+' 部去重剧集 · '+p;const combos={};d.shows.forEach(s=>{const tags=(s.major||[]).slice(0,2);if(tags.length===2){const k=tags.sort().join(' × ');combos[k]=(combos[k]||0)+1}});$('combos').innerHTML=Object.entries(combos).sort((a,b)=>b[1]-a[1]).slice(0,15).map(([t,n])=>'<span class="tag">'+esc(t)+' · '+n+'</span>').join('')||'<span class="hint">暂无组合样本</span>';}
+function renderOpp(){const d=scope($('oppPeriod').value,$('oppPlatform').value),tags={};d.shows.forEach(s=>(s.major||[]).forEach(t=>{tags[t]??={n:0,top:0};tags[t].n++;if(d.rows.some(r=>r.title===s.title&&r.rank<=5))tags[t].top++}));const a=Object.entries(tags).sort((x,y)=>y[1].top-x[1].top||y[1].n-x[1].n);$('oppTable').innerHTML=a.length?'<table class="data"><thead><tr><th>题材</th><th>覆盖剧集</th><th>平台TOP5剧集</th><th>供给观察</th></tr></thead><tbody>'+a.map(([t,v])=>'<tr><td>'+esc(t)+'</td><td>'+v.n+'</td><td>'+v.top+'</td><td>'+(v.top?'有头部样本':'暂未观察到头部样本')+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">暂无题材样本</div>';}
+function renderLib(){const q=$('libSearch').value.toLowerCase(),p=$('libPlatform').value,m=$('libMajor').value,n=$('libMinor').value;const rows=S.filter(s=>(!q||(s.title+' '+s.major.join(' ')+' '+s.minor.join(' ')).toLowerCase().includes(q))&&(!p||s.history.some(r=>r.platform===p))&&(!m||s.major.includes(m))&&(!n||s.minor.includes(n))).slice(0,300);$('libCount').textContent='共 '+S.length+' 部剧，当前展示 '+rows.length+' 部（最多300条）';$('libTable').innerHTML=rows.length?'<table class="data"><thead><tr><th>剧名</th><th>一级题材</th><th>二级卖点</th><th>平台</th><th>上榜次数</th><th>最近上榜</th></tr></thead><tbody>'+rows.map(s=>'<tr><td>'+esc(s.title)+'</td><td>'+s.major.map(t=>'<span class="tag">'+esc(t)+'</span>').join('')+'</td><td>'+s.minor.map(t=>'<span class="tag">'+esc(t)+'</span>').join('')+'</td><td>'+[...new Set(s.history.map(r=>r.platform))].join(' / ')+'</td><td>'+s.history.length+'</td><td>'+s.history.map(r=>r.date).sort().at(-1)+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">没有符合条件的剧集</div>';}
+function fill(id,arr,all=false){$(id).innerHTML=(all?'<option value="">全部</option>':'')+arr.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));}));
+fetch('./data/domestic_rankings.json?ts='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(payload=>{build(payload);fill('dailyPlatform',P);fill('dailyDate',D.slice().reverse());fill('trendPlatform',['全部',...P]);fill('oppPlatform',['全部',...P],false);fill('libPlatform',P,true);fill('libMajor',[...new Set(S.flatMap(x=>x.major))].sort(),true);fill('libMinor',[...new Set(S.flatMap(x=>x.minor))].sort(),true);$('dailyPlatform').value=P.includes('红果')?'红果':P[0];$('dailyDate').value=D.at(-1);renderOverview();renderDaily();renderTrends();renderOpp();renderLib();$('status').textContent='已加载 '+fmt(R.length)+' 条榜单记录 · '+fmt(S.length)+' 部去重剧集 · 最新日期 '+D.at(-1);}).catch(e=>{$('status').textContent='数据加载失败：'+e.message+'。请刷新页面或联系管理员。';document.querySelectorAll('.view').forEach(v=>{if(!v.querySelector('.empty'))v.insertAdjacentHTML('beforeend','<div class="empty">数据暂不可用，未展示过期快照。</div>')})});
+['period'].forEach(id=>$(id).addEventListener('change',renderOverview));['dailyPlatform','dailyDate','dailySearch'].forEach(id=>$(id).addEventListener(id==='dailySearch'?'input':'change',renderDaily));['trendPlatform','trendPeriod','trendLevel'].forEach(id=>$(id).addEventListener('change',renderTrends));['oppPlatform','oppPeriod'].forEach(id=>$(id).addEventListener('change',renderOpp));['libSearch','libPlatform','libMajor','libMinor'].forEach(id=>$(id).addEventListener(id==='libSearch'?'input':'change',renderLib));
 </script></body></html>
