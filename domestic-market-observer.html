@@ -30,6 +30,10 @@ frame.addEventListener('load',()=>{
    .nav{position:sticky;top:0;z-index:20;background:#ffffffed;padding:10px;border:1px solid #e6e8f2;border-radius:14px;backdrop-filter:blur(12px)}
    .nav button{border-radius:999px;padding:9px 15px}
    .nav button.active{background:#6258ce!important;color:#fff!important;border-color:#6258ce!important;box-shadow:0 4px 12px #6258ce30}
+   /* Domestic market scope: IP-to-novel tools live in the independent Novel module. */
+   .nav button[data-view="novels"],.nav button[data-view="ipmatch"],.nav button[data-view="adaptation"],
+   #novels,#ipmatch,#adaptation{display:none!important}
+
    .card{border-radius:15px;box-shadow:0 5px 20px #30345b0b;border-color:#e7e8f1}
    .kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
    .kpis>.card{border-top:3px solid #7167df;background:linear-gradient(145deg,#fff,#f4f2ff)}
@@ -82,7 +86,7 @@ frame.addEventListener('load',()=>{
     key.innerHTML='<div class="focus-platforms">'+livePlatforms.map(p=>{
      const map=new Map();liveRecords.filter(r=>r.platform===p&&r.date>=start&&r.date<=end).forEach(r=>{const prev=map.get(r.title);if(!prev||r.date>prev.date)map.set(r.title,r);});
      const top=[...map.values()].sort((a,b)=>(a.rank||999)-(b.rank||999)).slice(0,5);
-     return '<div class="platform-mini"><h3>'+w.esc(p)+'</h3>'+(top.length?'<table class="focus-table">'+top.map((r,i)=>'<tr><td class="rank">'+(i+1)+'</td><td>'+w.esc(r.title)+'<br><small>'+r.date+' · '+w.rankMove(r)+'</small></td><td class="heat">'+w.fmt(r.heat)+'</td></tr>').join('')+'</table>':'<div class="empty">暂无记录</div>')+'</div>';
+     return '<div class="platform-mini"><h3>'+w.esc(p)+'</h3>'+(top.length?'<table class="focus-table">'+top.map((r,i)=>'<tr><td class="rank">'+(i+1)+'</td><td>'+w.esc(r.title)+'<br><small>'+r.date+' · '+w.rankMove(r)+' · '+w.heatMove(r)+'</small></td><td class="heat">'+w.fmt(r.heat)+'</td></tr>').join('')+'</table>':'<div class="empty">暂无记录</div>')+'</div>';
     }).join('')+'</div>';
    }
    d.getElementById('keyPeriod').addEventListener('change',renderKey);renderKey();
