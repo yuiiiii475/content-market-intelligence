@@ -1,6 +1,16 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>综合情报分析中心</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#f4f6f8;--ink:#26313d;--muted:#687583;--line:#dfe5eb;--blue:#526e91;--soft:#edf2f7}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}header{background:white;padding:22px max(18px,calc((100vw - 1200px)/2));border-bottom:1px solid var(--line)}h1{margin:0;font-size:24px}header p{margin:4px 0;color:var(--muted)}main{max-width:1200px;margin:22px auto;padding:0 18px 50px}.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.metric{padding:15px;background:#f8fafc;border-radius:9px}.metric b{display:block;font-size:25px}.muted{color:var(--muted)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.bar{height:9px;background:#edf1f5;border-radius:9px;overflow:hidden}.fill{height:100%;background:#7891ad}.item{padding:10px 0;border-bottom:1px solid var(--line)}.tag{display:inline-block;background:var(--soft);padding:4px 8px;border-radius:6px;margin:3px;font-size:12px}input,button{font:inherit;border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:white;color:var(--ink)}button{cursor:pointer;font-weight:650}.primary{background:var(--blue);color:white}.hidden{display:none!important}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:750px){.grid,.two{grid-template-columns:1fr}}
+
+:root{--bg:#f5f6fc;--ink:#252b45;--muted:#747b96;--line:#e6e8f2;--blue:#655bd6;--soft:#f0efff}
+body{background:radial-gradient(ellipse at 8% 0%,#ecebff 0,transparent 34%),radial-gradient(ellipse at 92% 0%,#e7f7f4 0,transparent 30%),var(--bg)}
+header{background:linear-gradient(110deg,#37336f,#625bd1 65%,#478f9b);color:#fff;border:0}
+header p{color:#e4e5ff}
+.panel{border-color:#e8e7f2;box-shadow:0 5px 20px #38346e0b}
+.metric{background:linear-gradient(135deg,#f1efff,#f5fbff)}
+.tag{background:#eeecff;color:#5549b9}
+button.primary{background:#655bd6;border-color:#655bd6}
+
 </style></head><body><header><h1>综合情报分析中心</h1><p>公开国内榜单分析 · 按B/C授权逐步开放跨模块分析</p></header><main>
 <div class="panel"><div class="row" style="justify-content:space-between"><div><b>当前可用数据范围</b><div class="muted" id="access">国内公开榜单 A · 无需登录</div></div><div class="row"><input id="email" type="email" placeholder="公司邮箱"><button id="send">获取验证码</button></div></div><div class="row hidden" id="otpRow" style="margin-top:9px"><input id="otp" placeholder="输入邮箱验证码"><button class="primary" id="verify">验证登录</button></div><div id="authMsg" class="muted" style="margin-top:8px"></div></div>
 <section class="panel"><h2 style="margin-top:0">国内市场公开分析</h2><div class="muted">基于当前公开国内榜单数据；无需登录。以下为最新数据文件中的统计结果。</div><div class="grid" style="margin-top:14px"><div class="metric"><b id="records">—</b><span class="muted">榜单记录数</span></div><div class="metric"><b id="shows">—</b><span class="muted">去重剧集数</span></div><div class="metric"><b id="platforms">—</b><span class="muted">平台数量</span></div></div></section>
