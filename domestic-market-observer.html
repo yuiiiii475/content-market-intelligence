@@ -1,0 +1,64 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>国内短剧市场观察</title><style>html,body{margin:0;height:100%;background:#f4f6fc}#dash{width:100%;height:100vh;min-height:900px;border:0;background:#f4f6fc}</style></head><body><iframe id="dash" src="index.html"></iframe><script>
+const frame=document.getElementById('dash');
+frame.addEventListener('load',()=>{
+ const d=frame.contentDocument;if(!d)return;
+ const style=d.createElement('style');style.textContent=`
+ header{background:linear-gradient(112deg,#37336f,#625bd1 62%,#299d9a)!important}
+ .card{border-radius:16px!important;box-shadow:0 7px 24px #37336f10!important}
+ .kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ .kpis .card{background:linear-gradient(145deg,#fff,#f2f3ff)!important;border-top:3px solid #7167df}
+ .k-value{color:#4d49ba!important}
+ .creative-card{position:relative;overflow:hidden;border-radius:16px!important}
+ .creative-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:currentColor;opacity:.35}
+ .cc-purple{background:#f0efff!important}.cc-teal{background:#eaf8f5!important}.cc-pink{background:#fff0f5!important}.cc-orange{background:#fff5e9!important}.cc-violet{background:#f4efff!important}
+ .barfill{background:linear-gradient(90deg,#655bd6,#9b8df1)!important}
+ .tag{border-radius:999px!important;background:#eeecff!important;color:#564bc0!important}
+ .observer-panel{background:linear-gradient(135deg,#fff,#f7f6ff);border:1px solid #e6e4f5;border-radius:16px;padding:18px;margin:0 0 15px;box-shadow:0 6px 22px #38346e0a}
+ .observer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+ .observer-panel h2{font-size:18px;margin:0;color:#29264f}
+ .observer-controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+ .observer-controls select{border:1px solid #dcd9f2;border-radius:9px;padding:9px 12px;background:#fff;color:#35315d}
+ .observer-table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}
+ .observer-table th{background:#efedff;color:#5149a6;padding:10px;text-align:left}
+ .observer-table td{padding:9px 10px;border-top:1px solid #e8e6f3}
+ .observer-empty{padding:22px;text-align:center;color:#747b96;background:#f8f8fc;border-radius:10px}
+ .observer-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+ .observer-mini{border-radius:13px;padding:15px;background:#f1efff;border:1px solid #e3defc}
+ .observer-mini:nth-child(2){background:#eaf8f5;border-color:#d5eee8}.observer-mini:nth-child(3){background:#fff3ed;border-color:#f5e1d6}
+ .observer-mini b{display:block;font-size:16px;margin:5px 0;color:#34305f}
+ .observer-mini p{margin:0;color:#666d83;line-height:1.7}
+ @media(max-width:800px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}.observer-cards{grid-template-columns:1fr}}
+ `;
+ d.head.appendChild(style);
+ const h=d.querySelector('header h1');if(h)h.textContent='国内短剧市场观察';
+ const title=d.querySelector('title');if(title)title.textContent='国内短剧市场观察';
+ const k=d.getElementById('kpis');if(k){[...k.children].forEach(el=>{if(el.textContent.includes('统计日期'))el.remove();});}
+ const overview=d.getElementById('overview');
+ if(!overview||d.getElementById('observerRecent'))return;
+ const panel=d.createElement('section');panel.className='observer-panel';panel.id='observerRecent';
+ panel.innerHTML='<div class="observer-head"><h2>🔥 近期重点剧集</h2><span style="font-size:12px;color:#747b96">基于已载入榜单记录 · 不新增或推测数据</span></div><div class="observer-controls"><select id="observerPeriod"><option value="7">最近7天</option><option value="14" selected>最近14天</option><option value="30">最近30天</option><option value="all">全部周期</option></select><select id="observerPlatform"><option value="全部">全部平台</option></select></div><div id="observerResults"></div>';
+ const creative=d.getElementById('creativeFollowup')?.parentElement;
+ if(creative)creative.parentElement.insertBefore(panel,creative);else overview.insertBefore(panel,overview.firstChild);
+ const period=panel.querySelector('#observerPeriod'),platform=panel.querySelector('#observerPlatform'),result=panel.querySelector('#observerResults');
+ const dailyPlatform=d.getElementById('dailyPlatform'),dailyDate=d.getElementById('dailyDate'),dailyTable=d.getElementById('dailyTable'),dailyQ=d.getElementById('dailyQ');
+ const dateValues=[...(dailyDate?.options||[])].map(o=>o.value).filter(Boolean).sort();
+ const platforms=[...(dailyPlatform?.options||[])].map(o=>o.value).filter(Boolean);
+ platforms.forEach(p=>{const o=d.createElement('option');o.value=p;o.textContent=p;platform.appendChild(o);});
+ function draw(){
+  if(!dailyPlatform||!dailyDate||!dailyTable){result.innerHTML='<div class="observer-empty">榜单数据组件尚未加载，请刷新页面重试。</div>';return;}
+  const end=dateValues[dateValues.length-1],count=period.value==='all'?dateValues.length:Number(period.value),chosen=dateValues.slice(-count),oldP=dailyPlatform.value,oldD=dailyDate.value,oldQ=dailyQ?.value||'',items=[];
+  if(dailyQ)dailyQ.value='';
+  platforms.filter(p=>platform.value==='全部'||p===platform.value).forEach(p=>chosen.forEach(date=>{
+   dailyPlatform.value=p;dailyDate.value=date;dailyPlatform.dispatchEvent(new Event('change',{bubbles:true}));dailyDate.dispatchEvent(new Event('change',{bubbles:true}));
+   const trs=[...(dailyTable.querySelectorAll('tbody tr')||[])];
+   trs.forEach(tr=>{const cells=[...tr.cells];if(cells.length>=5)items.push({date,platform:p,html:tr.innerHTML,rank:Number(cells[0].textContent)||999,title:cells[1].textContent.trim()});});
+  }));
+  const latest=new Map();items.forEach(x=>{const k=x.platform+'|'+x.title,prev=latest.get(k);if(!prev||x.date>prev.date)latest.set(k,x);});
+  const rows=[...latest.values()].sort((a,b)=>b.date.localeCompare(a.date)||a.rank-b.rank).slice(0,40);
+  dailyPlatform.value=oldP;dailyDate.value=oldD;if(dailyQ)dailyQ.value=oldQ;dailyPlatform.dispatchEvent(new Event('change',{bubbles:true}));dailyDate.dispatchEvent(new Event('change',{bubbles:true}));
+  if(!rows.length){result.innerHTML='<div class="observer-empty">所选时间范围没有榜单记录。请扩大时间范围或切换平台。</div>';return;}
+  result.innerHTML='<div style="overflow:auto"><table class="observer-table"><thead><tr><th>日期</th><th>平台</th><th>排名</th><th>剧名</th><th>热度及变化</th><th>题材与卖点</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+x.date+'</td><td>'+x.platform+'</td>'+x.html+'</tr>').join('')+'</tbody></table></div><p style="font-size:11px;color:#747b96;margin:9px 0 0">展示 '+rows.length+' 部；区间 '+chosen[0]+' 至 '+end+'。同一平台同一剧集仅保留区间内最近一次上榜记录。</p>';
+ }
+ period.addEventListener('change',draw);platform.addEventListener('change',draw);draw();
+});
+</script></body></html>
