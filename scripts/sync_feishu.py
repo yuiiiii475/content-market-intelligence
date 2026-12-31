@@ -77,14 +77,78 @@ def paged(client, method, path, tok, body=None):
             raise RuntimeError(f"Missing page_token for {path}")
     return all_items
 
-def parse_table(name, year):
-    m = DATE_RE.match(name.strip())
-    if not m:
-        return None
-    try:
-        return m.group(1), date(year, int(m.group(2)), int(m.group(3)))
-    except ValueError:
-        return None
+SNAPSHOT_PATH = "data/domestic_rankings.json"
+
+def load_known_dates():
+    # The committed snapshot is the historical source of truth for table IDs.
+    # Never reassign its dates based on the runner's current calendar year.
+    with open(SNAPSHOT_PATH, encoding="utf-8") as f:
+        previous = json.load(f)
+    known = {}
+    for table in previous["tables"]:
+        tid = table["table_id"]
+        saved = (table["platform"], date.fromisoformat(table["date"]))
+        if tid in known and known[tid] != saved:
+            raise RuntimeError(f"Conflicting saved dates for table {tid}")
+        known[tid] = saved
+    for row in previous["records"]:
+        if known.get(row["table_id"]) != (row["platform"], date.fromisoformat(row["date"])):
+            raise RuntimeError(f"Saved ranking date disagrees with table {row['table_id']}")
+    return known
+
+def full_source_date(raw):
+    # Feishu Date fields are epoch milliseconds. Also accept explicit full
+    # dates from text/rich-text fields; never infer a year from month/day.
+    if isinstance(raw, list):
+        if len(raw) != 1:
+            raise ValueError("Expected one date value")
+        return full_source_date(raw[0])
+    if isinstance(raw, dict):
+        for key in ("text", "value", "timestamp"):
+            if key in raw:
+                return full_source_date(raw[key])
+        raise ValueError("Unsupported date object")
+    if isinstance(raw, bool):
+        raise ValueError("Boolean is not a date")
+    if isinstance(raw, (int, float)) or (isinstance(raw, str) and re.fullmatch(r"\d{13}", raw.strip())):
+        if not 10**12 <= float(raw) < 10**13:
+            raise ValueError("Expected epoch milliseconds")
+        return datetime.fromtimestamp(float(raw) / 1000, TZ).date()
+    if isinstance(raw, str):
+        raw = raw.strip()
+        match = re.fullmatch(r"(\d{4})[-/年](\d{1,2})[-/月](\d{1,2})日?", raw)
+        if match:
+            return date(*(int(x) for x in match.groups()))
+        # Accept complete ISO timestamps, preserving Asia/Shanghai calendar date.
+        if re.match(r"^\d{4}-\d{2}-\d{2}T", raw):
+            dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+            return dt.astimezone(TZ).date() if dt.tzinfo else dt.date()
+    raise ValueError("No verified full source date")
+
+def resolve_table_date(tid, match, records, known, today):
+    platform, month, day = match.group(1), int(match.group(2)), int(match.group(3))
+    if tid in known:
+        saved_platform, saved_date = known[tid]
+        if (saved_platform, saved_date.month, saved_date.day) != (platform, month, day):
+            raise RuntimeError(f"Table {tid} title disagrees with its saved date; refusing to change history")
+        return saved_date
+    candidates = set()
+    for rec in records:
+        fields = rec.get("fields", {})
+        for key in ALIASES["date"]:
+            raw = fields.get(key)
+            if raw is None or raw == "" or raw == []:
+                continue
+            try:
+                candidates.add(full_source_date(raw))
+            except (ValueError, TypeError, OverflowError, OSError) as e:
+                raise RuntimeError(f"New table {tid} contains an invalid full date") from e
+    if len(candidates) != 1:
+        raise RuntimeError(f"New table {tid} has missing/conflicting full dates; preserving previous snapshot")
+    resolved = next(iter(candidates))
+    if (resolved.month, resolved.day) != (month, day) or resolved > today:
+        raise RuntimeError(f"New table {tid} source date disagrees with title or is in the future")
+    return resolved
 
 def value(fields, names):
     for name in names:
@@ -102,7 +166,7 @@ def main():
     if not is_workday(today):
         print(f"Skip non-workday: {today}")
         return
-    year = today.year
+    known = load_known_dates()
     output = {
         "generated_at": datetime.now(TZ).isoformat(),
         "timezone": "Asia/Shanghai",
@@ -118,16 +182,22 @@ def main():
         tok = token(client)
         tables = paged(client, "GET", f"/bitable/v1/apps/{APP_TOKEN}/tables", tok)
         for t in tables:
-            parsed = parse_table(t.get("name", ""), year)
-            if not parsed:
+            match = DATE_RE.match(t.get("name", "").strip())
+            if not match:
                 continue
-            platform, table_date = parsed
+            platform = match.group(1)
             tid = t["table_id"]
             field_meta = paged(client, "GET",
                 f"/bitable/v1/apps/{APP_TOKEN}/tables/{tid}/fields", tok)
             records = paged(client, "POST",
                 f"/bitable/v1/apps/{APP_TOKEN}/tables/{tid}/records/search",
                 tok, body={})
+            # Empty new worktables may be created before they are populated.
+            # Defer them until dates can be validated; never infer their year.
+            if tid not in known and not any(value(rec.get("fields", {}), ALIASES["title"]) for rec in records):
+                print(f"Skip unpopulated new table: {tid}")
+                continue
+            table_date = resolve_table_date(tid, match, records, known, today)
             output["tables"].append({
                 "name": t["name"], "table_id": tid, "platform": platform,
                 "date": table_date.isoformat(), "revision": t.get("revision"),
@@ -149,9 +219,16 @@ def main():
                     "record_id": rec.get("record_id"),
                     "table_id": tid
                 })
-    os.makedirs("data", exist_ok=True)
-    with open("data/domestic_rankings.json", "w", encoding="utf-8") as f:
+    # Guard all previously published table IDs and all linked record dates.
+    new_dates = {t["table_id"]: (t["platform"], date.fromisoformat(t["date"])) for t in output["tables"]}
+    if any(new_dates.get(tid) != saved for tid, saved in known.items()):
+        raise RuntimeError("A previous table is absent or changed; preserving previous snapshot")
+    if any(new_dates.get(row["table_id"]) != (row["platform"], date.fromisoformat(row["date"])) for row in output["records"]):
+        raise RuntimeError("Output ranking date disagrees with its table date")
+    temp_path = SNAPSHOT_PATH + ".tmp"
+    with open(temp_path, "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
+    os.replace(temp_path, SNAPSHOT_PATH)
     print(f"Synced {len(output['tables'])} tables and {len(output['records'])} records.")
 
 if __name__ == "__main__":
