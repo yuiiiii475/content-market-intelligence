@@ -206,7 +206,7 @@ function renderCycle(){
  d.rows.forEach(r=>{if(!agg.has(r.title))agg.set(r.title,{title:r.title,platforms:new Set(),days:new Set(),ranks:[],heats:[],last:r.date});const x=agg.get(r.title);x.platforms.add(r.platform);x.days.add(r.date+'|'+r.platform);if(r.rank!=null)x.ranks.push(r.rank);if(r.heat!=null)x.heats.push(r.heat);if(r.date>x.last)x.last=r.date;});
  const rows=[...agg.values()].map(x=>({...x,rankCount:x.ranks.length,avgRank:x.ranks.length?x.ranks.reduce((a,b)=>a+b,0)/x.ranks.length:null,bestRank:x.ranks.length?Math.min(...x.ranks):null,heatSum:x.heats.reduce((a,b)=>a+b,0)})).sort((a,b)=>b.days.size-a.days.size||(a.avgRank??999)-(b.avgRank??999)).slice(0,100);
  $('cycleSummary').innerHTML=[['周期覆盖剧集',agg.size+'部'],['榜单记录',d.rows.length+'条'],['跨平台剧集',rows.filter(x=>x.platforms.size>1).length+'部']].map(x=>'<div class="metric"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('');
- $('cycleTable').innerHTML=rows.length?'<div class="tablewrap"><table class="data"><thead><tr><th>剧名</th><th>平台</th><th>上榜记录</th><th>平均排名</th><th>最佳排名</th><th>最近上榜</th></tr></thead><tbody>'+rows.map(x=>'<tr><td><b>'+esc(x.title)+'</b></td><td>'+[...x.platforms].map(esc).join(' / ')+'</td><td>'+x.days.size+'</td><td>'+(x.avgRank==null?'—':x.avgRank.toFixed(1))+'</td><td>'+(x.bestRank??'—')+'</td><td>'+x.last+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">该周期暂无榜单数据</div>';
+ $('cycleTable').innerHTML=rows.length?'<div class="tablewrap"><table class="data"><thead><tr><th>剧名</th><th>平台</th><th>上榜记录</th><th>平均排名</th><th>最佳排名</th><th>最近上榜</th></tr></thead><tbody>'+rows.map(x=>'<tr class="cycle-drama-row" data-cycle-drama="'+esc(x.title)+'" style="cursor:pointer"><td><b>'+esc(x.title)+'</b><div class="hint">点击查看详情</div></td><td>'+[...x.platforms].map(esc).join(' / ')+'</td><td>'+x.days.size+'</td><td>'+(x.avgRank==null?'—':x.avgRank.toFixed(1))+'</td><td>'+(x.bestRank??'—')+'</td><td>'+x.last+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">该周期暂无榜单数据</div>';
  $('cycleNote').textContent='统计区间 '+d.st+' 至 '+d.en+'。上榜记录按平台和日期计数；跨平台剧集按统一剧名匹配，疑似同名不同剧仍需人工核验。';
 }
 function renderWeekly(){
@@ -217,7 +217,7 @@ function renderWeekly(){
  $('weeklySummary').innerHTML=[['周期覆盖剧集',d.titles.size+'部'],['新增进入样本',newTitles.length+'部'],['榜单记录',d.rows.length+'条'],['覆盖平台',Object.keys(plat).length+'个']].map(x=>'<div class="metric"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('');
  $('weeklySignals').innerHTML='<div class="research-card"><b>平台样本分布</b><p>'+Object.entries(plat).sort((a,b)=>b[1]-a[1]).map(x=>esc(x[0])+' '+x[1]+'条').join(' · ')+'</p></div><div class="research-card green"><b>本期主力题材</b><p>'+topMajor.map(x=>esc(x[0])+'（'+x[1]+'部）').join('、')+'</p></div><div class="research-card orange"><b>本期高频卖点</b><p>'+topMinor.map(x=>esc(x[0])+'（'+x[1]+'部）').join('、')+'</p></div>';
  const notable=d.rows.filter(r=>r.rank!=null&&r.rank<=5).sort((a,b)=>(a.rank||999)-(b.rank||999)).slice(0,10);
- $('weeklyShows').innerHTML=notable.length?notable.map(r=>'<div class="research-card"><b>'+esc(r.title)+'</b><p>'+esc(r.platform)+' · 第'+r.rank+'名 · '+r.date+' · 热度 '+fmt(r.heat)+'</p></div>').join(''):'<div class="empty">本周期没有TOP5记录</div>';
+ $('weeklyShows').innerHTML=notable.length?notable.map(r=>'<div class="research-card weekly-show-click" data-weekly-drama="'+esc(r.title)+'" style="cursor:pointer"><b>'+esc(r.title)+'</b><p>'+esc(r.platform)+' · 第'+r.rank+'名 · '+r.date+' · 热度 '+fmt(r.heat)+'</p><p class="research-sub">点击查看剧集详情及原剧来源 ↗</p></div>').join(''):'<div class="empty">本周期没有TOP5记录</div>';
  $('weeklyGenres').innerHTML='<p class="detail-text">本期样本中，'+(topMajor.length?topMajor.map(x=>x[0]+'（'+x[1]+'部）').join('、'):'暂无可用一级题材')+'覆盖较多；剧情卖点以'+(topMinor.length?topMinor.slice(0,3).map(x=>x[0]).join('、'):'暂无可用卖点')+'为主。建议进一步拆解头部剧集的题材与卖点组合，不将样本数量直接解释为市场份额。</p>';
  $('weeklyNote').textContent='统计区间 '+d.st+' 至 '+d.en+'；新增进入样本与前一等长周期对比（'+prevStart+' 至 '+prevEnd+'）。该简报由日榜数据自动汇总，不代表StoryPlay官方周榜。';
 }
@@ -255,6 +255,7 @@ function renderLibDetail(){
 }
 $('libList').addEventListener('click',e=>{const row=e.target.closest('.library-row');if(!row)return;selectedLibraryTitle=row.dataset.title;renderLib();});
 $('dailyTable').addEventListener('click',e=>{const row=e.target.closest('[data-drama]');if(row)openDramaDetail(row.dataset.drama);});
+$('cycleTable').addEventListener('click',e=>{const row=e.target.closest('[data-cycle-drama]');if(row)openDramaDetail(row.dataset.cycleDrama);});$('weeklyShows').addEventListener('click',e=>{const row=e.target.closest('[data-weekly-drama]');if(row)openDramaDetail(row.dataset.weeklyDrama);});
 function openDramaDetail(title){
  selectedLibraryTitle=title;
  ['libSearch','libPlatform','libMajor','libMinor'].forEach(id=>$(id).value='');
