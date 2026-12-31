@@ -125,6 +125,9 @@ def full_source_date(raw):
             return dt.astimezone(TZ).date() if dt.tzinfo else dt.date()
     raise ValueError("No verified full source date")
 
+class UnverifiedNewTableDate(RuntimeError):
+    pass
+
 def resolve_table_date(tid, match, records, known, today):
     platform, month, day = match.group(1), int(match.group(2)), int(match.group(3))
     if tid in known:
@@ -142,12 +145,12 @@ def resolve_table_date(tid, match, records, known, today):
             try:
                 candidates.add(full_source_date(raw))
             except (ValueError, TypeError, OverflowError, OSError) as e:
-                raise RuntimeError(f"New table {tid} contains an invalid full date") from e
+                raise UnverifiedNewTableDate(f"New table {tid} ({match.group(0)}) contains an invalid full date") from e
     if len(candidates) != 1:
-        raise RuntimeError(f"New table {tid} has missing/conflicting full dates; preserving previous snapshot")
+        raise UnverifiedNewTableDate(f"New table {tid} ({match.group(0)}) has missing/conflicting full dates: {sorted(str(x) for x in candidates)}")
     resolved = next(iter(candidates))
     if (resolved.month, resolved.day) != (month, day) or resolved > today:
-        raise RuntimeError(f"New table {tid} source date disagrees with title or is in the future")
+        raise UnverifiedNewTableDate(f"New table {tid} ({match.group(0)}) source date {resolved.isoformat()} disagrees with title or is in the future (run date {today.isoformat()})")
     return resolved
 
 def value(fields, names):
@@ -167,6 +170,7 @@ def main():
         print(f"Skip non-workday: {today}")
         return
     known = load_known_dates()
+    deferred = []
     output = {
         "generated_at": datetime.now(TZ).isoformat(),
         "timezone": "Asia/Shanghai",
@@ -197,7 +201,15 @@ def main():
             if tid not in known and not any(value(rec.get("fields", {}), ALIASES["title"]) for rec in records):
                 print(f"Skip unpopulated new table: {tid}")
                 continue
-            table_date = resolve_table_date(tid, match, records, known, today)
+            try:
+                table_date = resolve_table_date(tid, match, records, known, today)
+            except UnverifiedNewTableDate as e:
+                # Only an unfamiliar table can be deferred. Known IDs still fail
+                # the whole validation if changed or missing, protecting history.
+                message = str(e)
+                print(f"DEFERRED: {message}")
+                deferred.append(message)
+                continue
             output["tables"].append({
                 "name": t["name"], "table_id": tid, "platform": platform,
                 "date": table_date.isoformat(), "revision": t.get("revision"),
@@ -225,6 +237,10 @@ def main():
         raise RuntimeError("A previous table is absent or changed; preserving previous snapshot")
     if any(new_dates.get(row["table_id"]) != (row["platform"], date.fromisoformat(row["date"])) for row in output["records"]):
         raise RuntimeError("Output ranking date disagrees with its table date")
+    if deferred:
+        if not any(tid not in known for tid in new_dates):
+            raise RuntimeError("No newly validated tables; previous snapshot preserved. " + " | ".join(deferred))
+        output["warnings"].extend(["Some new tables were deferred because their full source dates could not be validated."] + deferred)
     temp_path = SNAPSHOT_PATH + ".tmp"
     with open(temp_path, "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)

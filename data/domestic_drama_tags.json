@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "description": "独立的国内剧集标签资料；由2026-12-31自动标签结果迁移。不是人工核验。榜单同步不改写此文件；仅按精确剧名和已确认表ID/记录ID复合键关联，保留缺项及置信度。",
-  "source_commit": "87f3941c1339a85b25ce9e34027656c8bfab09b2",
+  "description": "独立的国内剧集标签资料；迁移已有公开A榜单的自动标签结果，非人工核验。榜单同步不改写此文件，仅按精确剧名和已确认表ID/记录ID复合键关联并保留缺项及置信度。",
+  "source_commit": "8fd75c722517af473d334326c1212b65c38acaf6",
   "dramas": [
     {
       "title": "贴地武夫，谁教他练剑起飞的！第二季",
@@ -536,9 +536,11 @@
         "primary_genres": [
           "奇幻脑洞"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "系统升级"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -731,9 +733,12 @@
         "primary_genres": [
           "家庭伦理"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "隐藏身份",
+          "家庭和解"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -934,9 +939,12 @@
         "primary_genres": [
           "家庭伦理"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "治愈温情",
+          "家庭和解"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -983,9 +991,12 @@
         "primary_genres": [
           "都市爱情"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "事业逆袭",
+          "打工逆袭"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -1035,9 +1046,11 @@
         "primary_genres": [
           "悬疑推理"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "探案破案"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -1340,9 +1353,13 @@
         "primary_genres": [
           "家庭伦理"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "破镜重圆",
+          "家庭和解",
+          "打工逆袭"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -1711,9 +1728,11 @@
         "primary_genres": [
           "家庭伦理"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "家庭和解"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -2022,9 +2041,15 @@
           "玄幻仙侠",
           "动作冒险"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "修仙升级",
+          "法宝机缘",
+          "身份谜团",
+          "校园成长",
+          "热血燃向"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -2381,9 +2406,11 @@
         "primary_genres": [
           "奇幻脑洞"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "副本闯关"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -2518,9 +2545,13 @@
         "primary_genres": [
           "都市爱情"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "离婚复仇",
+          "追妻火葬场",
+          "破镜重圆"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -2862,9 +2893,12 @@
         "primary_genres": [
           "古装权谋"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "权谋争斗",
+          "古装权谋"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -3145,9 +3179,14 @@
         "primary_genres": [
           "都市爱情"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "破镜重圆",
+          "事业逆袭",
+          "职场逆袭",
+          "校园成长"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -3315,9 +3354,12 @@
         "primary_genres": [
           "悬疑推理"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "隐藏身份",
+          "校园成长"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -3550,9 +3592,15 @@
         "primary_genres": [
           "古装权谋"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "隐藏身份",
+          "亲情救赎",
+          "权谋争斗",
+          "家庭和解",
+          "古装权谋"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -4352,9 +4400,15 @@
         "primary_genres": [
           "乡村生活"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "打脸虐渣",
+          "追妻火葬场",
+          "年代创业",
+          "双向奔赴",
+          "复仇反击"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -4464,9 +4518,12 @@
         "primary_genres": [
           "都市生活"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "事业逆袭",
+          "职场逆袭"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -4608,9 +4665,11 @@
         "primary_genres": [
           "悬疑推理"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "探案破案"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -4927,9 +4986,13 @@
         "primary_genres": [
           "家庭伦理"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "事业逆袭",
+          "治愈温情",
+          "家庭和解"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -4984,9 +5047,12 @@
         "primary_genres": [
           "都市爱情"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "破镜重圆",
+          "职场逆袭"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -6608,9 +6674,11 @@
         "primary_genres": [
           "都市生活"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "事业逆袭"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -7412,9 +7480,11 @@
         "primary_genres": [
           "古装言情"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "权谋争斗"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -7830,9 +7900,13 @@
         "primary_genres": [
           "玄幻仙侠"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "打脸虐渣",
+          "修仙升级",
+          "复仇反击"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -9219,9 +9293,15 @@
         "primary_genres": [
           "家庭伦理"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "打脸虐渣",
+          "隐藏身份",
+          "神豪",
+          "治愈温情",
+          "家庭和解"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -9646,9 +9726,11 @@
         "primary_genres": [
           "都市爱情"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "破镜重圆"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -10488,9 +10570,12 @@
         "primary_genres": [
           "军旅战神"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "战神归来",
+          "家庭和解"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -10853,9 +10938,13 @@
         "primary_genres": [
           "家庭伦理"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "亲情救赎",
+          "事业逆袭",
+          "家庭和解"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -11429,9 +11518,12 @@
         "primary_genres": [
           "古装权谋"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "权谋争斗",
+          "古装权谋"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -12058,9 +12150,12 @@
         "primary_genres": [
           "都市爱情"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "打脸虐渣",
+          "打工逆袭"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -12081,9 +12176,12 @@
         "primary_genres": [
           "玄幻仙侠"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "修仙升级",
+          "复仇反击"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -12533,9 +12631,11 @@
         "primary_genres": [
           "都市生活"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "家庭和解"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -12657,9 +12757,12 @@
         "primary_genres": [
           "都市生活"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "法宝机缘",
+          "治愈温情"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -15748,9 +15851,11 @@
         "primary_genres": [
           "都市豪门"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "校园成长"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -16000,9 +16105,12 @@
         "primary_genres": [
           "家庭伦理"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "离婚复仇",
+          "家庭和解"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -16478,9 +16586,12 @@
         "primary_genres": [
           "都市豪门"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "婆媳矛盾",
+          "女性成长"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -16581,9 +16692,12 @@
         "primary_genres": [
           "家庭伦理"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "法宝机缘",
+          "家庭和解"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -17172,9 +17286,11 @@
         "primary_genres": [
           "悬疑推理"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "追妻火葬场"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -17355,9 +17471,13 @@
         "primary_genres": [
           "商战职场"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "追妻火葬场",
+          "事业逆袭",
+          "种田致富"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -17439,9 +17559,11 @@
         "primary_genres": [
           "都市爱情"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "破镜重圆"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -17583,9 +17705,11 @@
         "primary_genres": [
           "家庭伦理"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "家庭和解"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -17769,9 +17893,12 @@
         "primary_genres": [
           "家庭伦理"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "法宝机缘",
+          "家庭和解"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -17840,9 +17967,12 @@
         "primary_genres": [
           "都市豪门"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "婆媳矛盾",
+          "神豪"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -17932,9 +18062,13 @@
         "primary_genres": [
           "都市爱情"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "打脸虐渣",
+          "穿越设定",
+          "复仇反击"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -18449,9 +18583,11 @@
         "primary_genres": [
           "都市豪门"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "打工逆袭"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -18631,9 +18767,12 @@
         "primary_genres": [
           "家庭伦理"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "治愈温情",
+          "家庭和解"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -18897,9 +19036,11 @@
         "primary_genres": [
           "都市豪门"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "事业逆袭"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -19032,9 +19173,12 @@
         "primary_genres": [
           "古装权谋"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "权谋争斗",
+          "古装权谋"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -19310,9 +19454,11 @@
         "primary_genres": [
           "奇幻脑洞"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "逆袭翻身"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -19863,9 +20009,12 @@
         "primary_genres": [
           "都市豪门"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "隐藏身份",
+          "破镜重圆"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -20031,9 +20180,12 @@
         "primary_genres": [
           "都市生活"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "亲情救赎",
+          "救援行动"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -20596,9 +20748,13 @@
         "primary_genres": [
           "家庭伦理"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "先婚后爱",
+          "婆媳矛盾",
+          "亲情救赎"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -20703,9 +20859,14 @@
           "都市豪门",
           "家庭伦理"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "追妻火葬场",
+          "事业逆袭",
+          "职场逆袭",
+          "家庭和解"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -20738,9 +20899,11 @@
         "primary_genres": [
           "奇幻脑洞"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "救援行动"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -20843,9 +21006,11 @@
           "古装权谋",
           "悬疑推理"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "身份谜团"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -21029,9 +21194,11 @@
         "primary_genres": [
           "都市生活"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "家庭和解"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -21048,9 +21215,11 @@
         "primary_genres": [
           "都市生活"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "事业逆袭"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -21366,9 +21535,12 @@
         "primary_genres": [
           "乡村生活"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "隐藏身份",
+          "事业逆袭"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -21436,9 +21608,11 @@
         "primary_genres": [
           "古装言情"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "古装权谋"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -21645,9 +21819,13 @@
         "primary_genres": [
           "都市豪门"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "事业逆袭",
+          "日久生情",
+          "家庭和解"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -21864,9 +22042,11 @@
         "primary_genres": [
           "古装权谋"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "副本闯关"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -21980,9 +22160,11 @@
         "primary_genres": [
           "都市豪门"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "身份谜团"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -22287,9 +22469,12 @@
         "primary_genres": [
           "乡村生活"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "打脸虐渣",
+          "复仇反击"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -22330,9 +22515,12 @@
         "primary_genres": [
           "都市豪门"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "事业逆袭",
+          "家庭和解"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -22497,9 +22685,12 @@
         "primary_genres": [
           "都市爱情"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "破镜重圆",
+          "校园成长"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -23287,12 +23478,15 @@
       ],
       "tags": {
         "audience": "男频",
-        "primary_genres": [],
+        "primary_genres": [
+          "古装权谋",
+          "玄幻仙侠"
+        ],
         "selling_point_tags": [
           "战神归来"
         ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -23709,9 +23903,13 @@
         "primary_genres": [
           "家庭伦理"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "亲情救赎",
+          "事业逆袭",
+          "家庭和解"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -23993,9 +24191,12 @@
         "primary_genres": [
           "古装权谋"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "先婚后爱",
+          "古装权谋"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -24034,9 +24235,11 @@
           "商战职场",
           "都市生活"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "职场逆袭"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -24379,9 +24582,12 @@
         "primary_genres": [
           "家庭伦理"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "婆媳矛盾",
+          "家庭和解"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -24739,9 +24945,11 @@
         "primary_genres": [
           "都市豪门"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "职场逆袭"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -24824,10 +25032,16 @@
       ],
       "tags": {
         "audience": "通用",
-        "primary_genres": [],
-        "selling_point_tags": [],
+        "primary_genres": [
+          "奇幻脑洞",
+          "末世科幻"
+        ],
+        "selling_point_tags": [
+          "神豪",
+          "系统升级"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "insufficient",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -24848,9 +25062,12 @@
         "primary_genres": [
           "古装权谋"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "权谋争斗",
+          "古装权谋"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -25286,9 +25503,12 @@
         "primary_genres": [
           "都市生活"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "家庭和解",
+          "打工逆袭"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -25613,9 +25833,11 @@
         "primary_genres": [
           "玄幻仙侠"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "修仙升级"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -25766,9 +25988,11 @@
           "都市爱情",
           "乡村生活"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "打脸虐渣"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -25899,9 +26123,13 @@
         "primary_genres": [
           "古装权谋"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "战神归来",
+          "征战守城",
+          "古装权谋"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -25922,9 +26150,12 @@
         "primary_genres": [
           "都市生活"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "离婚复仇",
+          "事业逆袭"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -25967,9 +26198,12 @@
         "primary_genres": [
           "家庭伦理"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "事业逆袭",
+          "家庭和解"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -26789,9 +27023,13 @@
         "primary_genres": [
           "都市豪门"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "隐藏身份",
+          "神豪",
+          "扮猪吃虎"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -27013,9 +27251,12 @@
         "primary_genres": [
           "悬疑推理"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "探案破案",
+          "直播反转"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -27119,9 +27360,11 @@
         "primary_genres": [
           "家庭伦理"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "家庭和解"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -27231,9 +27474,11 @@
         "primary_genres": [
           "都市豪门"
         ],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "隐藏身份"
+        ],
         "basis": "根据剧名、简介及原始标签自动判定",
-        "confidence": "low",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -27526,10 +27771,12 @@
       ],
       "tags": {
         "audience": "通用",
-        "primary_genres": [],
+        "primary_genres": [
+          "奇幻脑洞"
+        ],
         "selling_point_tags": [],
         "basis": "根据剧名及原始标签初步判定",
-        "confidence": "insufficient",
+        "confidence": "low",
         "provenance": "rule_derived"
       }
     },
@@ -27543,10 +27790,14 @@
       ],
       "tags": {
         "audience": "通用",
-        "primary_genres": [],
-        "selling_point_tags": [],
+        "primary_genres": [
+          "都市爱情"
+        ],
+        "selling_point_tags": [
+          "破镜重圆"
+        ],
         "basis": "根据剧名及原始标签初步判定",
-        "confidence": "insufficient",
+        "confidence": "medium",
         "provenance": "rule_derived"
       }
     },
@@ -27560,10 +27811,12 @@
       ],
       "tags": {
         "audience": "通用",
-        "primary_genres": [],
+        "primary_genres": [
+          "都市爱情"
+        ],
         "selling_point_tags": [],
         "basis": "根据剧名及原始标签初步判定",
-        "confidence": "insufficient",
+        "confidence": "low",
         "provenance": "rule_derived"
       }
     },
@@ -27578,9 +27831,11 @@
       "tags": {
         "audience": "通用",
         "primary_genres": [],
-        "selling_point_tags": [],
+        "selling_point_tags": [
+          "扮猪吃虎"
+        ],
         "basis": "根据剧名及原始标签初步判定",
-        "confidence": "insufficient",
+        "confidence": "low",
         "provenance": "rule_derived"
       }
     },
@@ -27619,10 +27874,13 @@
       ],
       "tags": {
         "audience": "通用",
-        "primary_genres": [],
+        "primary_genres": [
+          "都市爱情",
+          "家庭伦理"
+        ],
         "selling_point_tags": [],
         "basis": "根据剧名及原始标签初步判定",
-        "confidence": "insufficient",
+        "confidence": "low",
         "provenance": "rule_derived"
       }
     },
