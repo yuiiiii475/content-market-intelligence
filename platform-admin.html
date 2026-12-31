@@ -10,7 +10,7 @@ header .muted{color:#e4e5ff}
 button.primary{background:#655bd6;border-color:#655bd6}
 input:focus,select:focus{outline:2px solid #b8b2ff;border-color:#655bd6}
 
-</style></head><body><header><h1>统一内容市场情报平台 · 总管理后台</h1><div class="muted">用户登记 · B/C授权 · 有效期 · 权限撤销 · 审计记录</div></header><main>
+</style></head><body><div class="global-platform-return" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 18px;background:#f0efff;border-bottom:1px solid #e6e8f2;font-size:12px;color:#5149a6"><span>统一内容市场情报平台 · 业务模块协同</span><a href="intelligence-hub.html" target="_top" style="color:#5149a6;font-weight:700;text-decoration:none">← 返回统一平台总览</a></div><header><h1>统一内容市场情报平台 · 总管理后台</h1><div class="muted">用户登记 · B/C授权 · 有效期 · 权限撤销 · 审计记录</div></header><main>
 <section id="login" class="panel"><h2>总管理员登录</h2><p class="muted">使用已登记为平台总管理员的邮箱接收一次性验证码/登录链接。</p><div class="row"><input id="email" class="grow" type="email" placeholder="管理员邮箱"><button id="send" class="primary">发送验证码</button></div><div class="row hidden" id="otpRow" style="margin-top:10px"><input id="otp" class="grow" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="输入邮箱收到的验证码"><button id="verify" class="primary">验证并登录</button></div><div id="loginStatus" class="status"></div></section>
 <section id="app" class="hidden">
 <div class="panel"><div class="row" style="justify-content:space-between"><div><b>用户与权限管理</b><div class="muted">A国内榜单始终公开；本后台只管理B小说库和C海外剧本库。</div></div><button id="logout">退出登录</button></div><div id="status" class="status"></div></div>
