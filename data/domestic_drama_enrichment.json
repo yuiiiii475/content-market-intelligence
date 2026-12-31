@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "description": "独立维护的原剧链接及经内容核验的标签。每日榜单同步不改写此文件；精确剧名且至少一条原始记录复合键匹配才关联，保留季/版本。后续可给已核验作品增加 tags: {audience,primary_genres,selling_point_tags,basis}，不要把原始榜单标签或猜测当标准标签。",
+  "dramas": [
+    {
+      "title": "夕阳红顶流，大爷大妈助我乐坛封神",
+      "source_record_refs": [
+        {
+          "table_id": "tbls6mVJYSzqmeMT",
+          "record_id": "recvwFwo3IdX1e"
+        },
+        {
+          "table_id": "tblf2GklYs7cFlJE",
+          "record_id": "recvwAjpDpglip"
+        }
+      ],
+      "links": [
+        {
+          "url": "https://www.iqiyi.com/a_1dc7a25g8gt.html",
+          "platform": "爱奇艺",
+          "source": "2026-12-31项目检索补充",
+          "source_commit": "4d63b2ab12e94ced2fa14e93d044c6dc82452b26"
+        }
+      ]
+    },
+    {
+      "title": "我的婆婆，我罩着",
+      "source_record_refs": [
+        {
+          "table_id": "tblOziSoNFxpM1Qu",
+          "record_id": "recvwtPDWnwZqG"
+        },
+        {
+          "table_id": "tblfLr6nMzlcGJtH",
+          "record_id": "recvw6mXsfs639"
+        }
+      ],
+      "links": [
+        {
+          "url": "https://hongguoduanju.com/player/7685350746975390744",
+          "platform": "红果",
+          "source": "2026-12-31项目检索补充",
+          "source_commit": "4d63b2ab12e94ced2fa14e93d044c6dc82452b26"
+        }
+      ]
+    },
+    {
+      "title": "重生！丑小鸭逆袭成了万人迷第二季",
+      "source_record_refs": [
+        {
+          "table_id": "tblOziSoNFxpM1Qu",
+          "record_id": "recvwtPDWnK4MJ"
+        },
+        {
+          "table_id": "tblfLr6nMzlcGJtH",
+          "record_id": "recvw6mXsfTJNW"
+        }
+      ],
+      "links": [
+        {
+          "url": "https://hongguoduanju.com/detail?series_id=7685676216996596761",
+          "platform": "红果",
+          "source": "2026-12-31项目检索补充",
+          "source_commit": "4d63b2ab12e94ced2fa14e93d044c6dc82452b26"
+        }
+      ]
+    },
+    {
+      "title": "津门小团宝",
+      "source_record_refs": [
+        {
+          "table_id": "tbl9TkikuH1toztm",
+          "record_id": "recvwtK8IYjliH"
+        }
+      ],
+      "links": [
+        {
+          "url": "https://www.iqiyi.com/a_1t7naqzvqst.html",
+          "platform": "爱奇艺",
+          "source": "2026-12-31项目检索补充",
+          "source_commit": "4d63b2ab12e94ced2fa14e93d044c6dc82452b26"
+        }
+      ]
+    },
+    {
+      "title": "那个女人来自仙界",
+      "source_record_refs": [
+        {
+          "table_id": "tbl9TkikuH1toztm",
+          "record_id": "recvwtK8IY3A7v"
+        }
+      ],
+      "links": [
+        {
+          "url": "https://hongguoduanju.com/player/7687929274770132030",
+          "platform": "红果",
+          "source": "2026-12-31项目检索补充",
+          "source_commit": "4d63b2ab12e94ced2fa14e93d044c6dc82452b26"
+        }
+      ]
+    }
+  ]
+}
