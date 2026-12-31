@@ -31,9 +31,15 @@ function renderTags(id,map){const top=[...map.entries()].sort((a,b)=>b[1]-a[1]).
 async function identity(){const {data:{session}}=await db.auth.getSession();let grants={has_b:false,has_c:false};if(session){const {data,error}=await db.rpc("claim_platform_identity");if(error){$("authMsg").textContent="身份绑定暂不可用："+error.message;return;}if(!data.approved){$("authMsg").textContent="账号尚未由管理员登记；国内公开分析仍可使用。";}else{grants=data;const scopes=["A",...(data.has_b?["B"]:[]),...(data.has_c?["C"]:[])];$("access").textContent="当前分析权限："+scopes.join(" + ");$("bState").textContent=data.has_b?"已授权":"未获B授权";$("cState").textContent=data.has_c?"已授权":"未获C授权";}}
 await loadCross(grants);}
 async function loadCross(grants){try{const res=await fetch("data/domestic_rankings.json",{cache:"no-store"}),j=await res.json(),rows=j.records||[];rows.forEach(r=>String(r.tags||"").split(/[，,、]/).map(x=>x.trim()).filter(Boolean).forEach(t=>domesticTags.set(t,(domesticTags.get(t)||0)+1)));renderTags("aTags",domesticTags);}catch(e){$("aTags").textContent="国内榜单数据暂不可用";}
-const queries=[];if(grants.has_b)queries.push(["B",db.from("platform_novel_analysis").select("primary_genres,selling_point_tags").range(0,9999)]);if(grants.has_c)queries.push(["C",db.from("platform_overseas_analysis").select("primary_genres,selling_point_tags").range(0,9999)]);
-for(const [module,promise] of queries){const {data,error}=await promise;if(error){$("crossNote").textContent+=module+"数据读取失败："+error.message+"。";continue;}for(const row of data||[]){[...(row.primary_genres||[]),...(row.selling_point_tags||[])].forEach(t=>privateTags.set(t,(privateTags.get(t)||0)+1));}}
-renderTags("protectedTags",privateTags);const available=queries.map(x=>x[0]).join("+");$("crossNote").textContent=available?"已读取授权模块："+available+"。匹配标签可用于进一步筛选，后续将增加题材交集和作品级匹配。":"当前仅开放国内公开数据；登录并获得B/C授权后，将加载对应资源标签。";}
+const queries=[];if(grants.has_b)queries.push(["B · 小说书单",db.from("novel_library").select("id,title,author,rating,major_tags,plot_tags,matched_drama_major,matched_drama_minor,match_level,adapt_level").range(0,9999)]);if(grants.has_c)queries.push(["C · 海外剧本库",db.from("scripts").select("id,title,english_title,source_platform,script_type,language,country_region,primary_genres,selling_point_tags,status").range(0,9999)]);
+const moduleRows={B:[],C:[]},errors=[];
+for(const [label,promise] of queries){const {data,error}=await promise;const key=label.startsWith("B")?"B":"C";if(error){errors.push(label+"读取失败："+error.message);continue;}moduleRows[key]=data||[];for(const row of data||[]){[...(row.major_tags||row.primary_genres||[]),...(row.plot_tags||row.selling_point_tags||[])].forEach(t=>privateTags.set(t,(privateTags.get(t)||0)+1));}}
+renderTags("protectedTags",privateTags);
+const totalB=moduleRows.B.length,totalC=moduleRows.C.length;
+$("bState").textContent=grants.has_b?"已授权 · "+totalB+"本":"未获B授权";
+$("cState").textContent=grants.has_c?"已授权 · "+totalC+"部":"未获C授权";
+const overlaps=[...domesticTags.keys()].filter(t=>privateTags.has(t)).sort((a,b)=>(privateTags.get(b)||0)-(privateTags.get(a)||0)).slice(0,12);
+$("crossNote").textContent=errors.join("；")||(queries.length?"已通过实际业务数据表读取授权模块。国内榜单与授权资源共有题材标签："+overlaps.join("、")+"。标签交集仅用于发现研究线索，不代表作品内容或市场表现等同。":"当前仅开放国内公开数据；登录并获得B/C授权后，将按RLS权限读取小说书单和海外剧本库。");}
 db.auth.getSession().then(identity);load();
 })();
 </script></body></html>
